@@ -91,6 +91,7 @@ input,select,textarea{font-size:16px;font-family:inherit;color:var(--ink);backgr
 #toast[hidden]{display:none}
 #toast button{min-height:32px;padding:4px 10px;background:transparent;color:inherit;border-color:currentColor}
 .hint{font-size:13px;color:var(--mute)}
+.ver{font-size:12px;font-weight:400;color:var(--mute);margin-left:2px;align-self:flex-end;margin-bottom:3px}
 .mbox{max-height:calc(100dvh - 28px);overflow-y:auto}
 .scans{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .scan{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px;display:grid;gap:6px}
@@ -106,7 +107,7 @@ input,select,textarea{font-size:16px;font-family:inherit;color:var(--ink);backgr
 <body>
 <header>
   <div class="top">
-    <div class="logo"><svg viewBox="0 0 26 26" aria-hidden="true"><rect x="4" y="2" width="16" height="21" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7 16c2-3 3 2 5-1s2 2 4 0" fill="none" stroke="#1f4fd1" stroke-width="2" stroke-linecap="round"/><path d="M7 7h10M7 10.5h7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>PDF 사인</div>
+    <div class="logo"><svg viewBox="0 0 26 26" aria-hidden="true"><rect x="4" y="2" width="16" height="21" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7 16c2-3 3 2 5-1s2 2 4 0" fill="none" stroke="#1f4fd1" stroke-width="2" stroke-linecap="round"/><path d="M7 7h10M7 10.5h7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>PDF 사인<span class="ver" id="ver"></span></div>
     <nav class="tabs" role="tablist">
       <button class="on" data-v="doc">서류</button>
       <button data-v="info">내 정보</button>
@@ -116,6 +117,7 @@ input,select,textarea{font-size:16px;font-family:inherit;color:var(--ink);backgr
   <div class="tools" id="tools" hidden>
     <button id="openBtn2">파일 열기</button>
     <button id="camBtn2">사진 찍기</button>
+    <button id="closeBtn" class="del">서류 닫기</button>
     <span class="sep"></span>
     <button class="mode on" data-m="select">선택·이동</button>
     <button class="mode" data-m="text">글자</button>
@@ -183,6 +185,7 @@ input,select,textarea{font-size:16px;font-family:inherit;color:var(--ink);backgr
     <div class="card">
       <h2>설정</h2>
       <div class="grid">
+        <p class="hint" style="grid-column:1/-1;margin:0">PDF 사인 <span id="ver2"></span> · 서명과 정보는 이 기기에만 저장돼요</p>
         <label class="f">날짜 형식<select id="dateFmt"><option value="us">11/29/2026 (미국식)</option><option value="iso">2026-11-29</option><option value="kr">2026년 11월 29일</option><option value="long">November 29, 2026</option></select></label>
         <label class="f">서류 열 때<select id="autoSet"><option value="1">자동으로 채우기</option><option value="0">채우지 않고 직접 넣기</option></select></label>
         <label class="f">사진 서류 글자 읽기 (OCR)<select id="ocrSet"><option value="1">켜기 — 사진에서도 칸을 찾아 채움</option><option value="0">끄기</option></select></label>
@@ -248,6 +251,7 @@ const KLABEL={date:'오늘 날짜',sig:'서명',ini:'이니셜'};DEF.forEach(d=>
 const RULES=[['ini',/initial|이니셜/i],['dob',/birth|\bdob\b|생년월일/i],['date',/\bdate\b|날짜|일자|작성일/i],['sig',/\bsign|서명|싸인/i],['email',/e-?mail|이메일/i],['fax',/\bfax\b|팩스/i],['phone',/phone|\btel\b|mobile|\bcell|전화|연락처/i],['company',/company|business|organi[sz]ation|employer|\bfirm\b|회사|상호|업체/i],['zip',/\bzip|postal|우편/i],['city',/\bcity\b|도시/i],['state',/\bstate\b/i],['title',/\btitle\b|position|직함|직위/i],['address',/address|street|주소/i],['first',/first\s*name|given\s*name/i],['last',/last\s*name|surname|family\s*name/i],['name',/name|성명|이름/i]];
 
 let profile=LS.get('ps_profile',{}), custom=LS.get('ps_custom',[]), sigs=LS.get('ps_sigs',{}), set=LS.get('ps_set',{datefmt:'us',auto:1,flatten:0});
+const APP_VERSION='v1.3.0';
 let doc=null, items=[], sel=null, mode='select', prevItems=null;
 
 function toast(msg,actLabel,act){const t=$('#toast');t.innerHTML='<span></span>';t.firstChild.textContent=msg;if(actLabel){const b=document.createElement('button');b.textContent=actLabel;b.onclick=()=>{t.hidden=true;act()};t.appendChild(b)}t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,actLabel?6000:2800)}
@@ -522,6 +526,12 @@ document.addEventListener('keydown',e=>{if(!sel||/INPUT|TEXTAREA|SELECT/.test(do
   const mv={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(mv&&it.type!=='field'){const st=e.shiftKey?5:0.5;it.x+=mv[0]*st;it.y+=mv[1]*st;place(elOf(it.id),it);e.preventDefault()}
   if(e.key==='Escape')select(null)});
 
+/* ---------- 서류 닫기 ---------- */
+function showDoc(on){$('#emptyDoc').hidden=on;$('#docArea').hidden=!on;$('#tools').hidden=!on}
+$('#closeBtn').onclick=()=>{if(!doc)return;const saved={doc,items};doc=null;items=[];sel=null;mode='select';$$('.mode').forEach(b=>b.classList.toggle('on',b.dataset.m==='select'));$('#pages').classList.remove('placing');
+  $('#pages').innerHTML='';$('#sheet').hidden=true;$('#tplBanner').hidden=true;$('#status').textContent='';showDoc(false);renderChecklist();
+  toast('서류를 닫았어요. 저장하지 않은 내용은 버려져요','다시 열기',async()=>{doc=saved.doc;items=saved.items;showDoc(true);await renderPages();setStatus()})};
+$('#ver').textContent=APP_VERSION;$('#ver2').textContent=APP_VERSION;
 renderProfile();renderSigs();renderChecklist();
 }
 </script>
