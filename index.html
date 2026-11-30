@@ -73,6 +73,7 @@ main{max-width:980px;margin:0 auto;padding:18px max(3vw,12px) 160px}
 .drop{border:2px dashed var(--line);border-radius:16px;padding:10px;transition:.15s;cursor:pointer}
 .drop.over{border-color:var(--pen);background:var(--penbg)}
 .drop svg{width:100%;height:auto;display:block}
+#heroSvg{overflow:visible}
 .check{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:8px}
 .check li{display:flex;gap:10px;align-items:center;font-size:15px}
 .dot{width:22px;height:22px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:13px;color:#fff;background:var(--line)}
@@ -205,8 +206,9 @@ input,select,textarea{font-size:16px;font-family:inherit;color:var(--ink);backgr
             <clipPath id="cpDate"><rect x="114" y="155" height="16" width="0"><animate attributeName="width" dur="7s" repeatCount="indefinite" values="0;0;76;76" keyTimes="0.000;0.343;0.414;1.000"/></rect></clipPath>
           </defs>
           <g>
-            <animate attributeName="opacity" dur="7s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0.000;0.086;0.886;0.971;1.000"/>
-            <animateTransform attributeName="transform" type="translate" dur="7s" repeatCount="indefinite" values="0 22;0 0;0 0;0 -8;0 -8" keyTimes="0.000;0.086;0.886;0.971;1.000" calcMode="spline" keySplines="0.2 0.8 0.2 1;0 0 1 1;0.4 0 1 1;0 0 1 1"/>
+            <animate attributeName="opacity" dur="7s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0.000;0.029;0.886;0.971;1.000"/>
+            <animateTransform attributeName="transform" type="translate" dur="7s" repeatCount="indefinite" values="230 -210;0 0;0 0;0 -8;0 -8" keyTimes="0.000;0.121;0.886;0.971;1.000" calcMode="spline" keySplines="0.15 0.85 0.3 1;0 0 1 1;0.4 0 1 1;0 0 1 1"/>
+            <g><animateTransform attributeName="transform" type="rotate" dur="7s" repeatCount="indefinite" values="24 162 153;-3 162 153;0 162 153;0 162 153" keyTimes="0.000;0.107;0.143;1.000" calcMode="spline" keySplines="0.15 0.85 0.3 1;0.4 0 0.6 1;0 0 1 1"/>
             <rect x="62" y="22" width="200" height="262" rx="8" fill="#0002" transform="translate(6 6)"/>
             <rect x="62" y="22" width="200" height="262" rx="8" fill="#fff" stroke="#d5dbe5"/>
             <rect x="62" y="22" width="200" height="6" rx="3" fill="#1f4fd1"/>
@@ -232,6 +234,7 @@ input,select,textarea{font-size:16px;font-family:inherit;color:var(--ink);backgr
                 <animateTransform attributeName="transform" type="scale" dur="7s" repeatCount="indefinite" values="0.2;0.2;1.18;1;1" keyTimes="0.000;0.671;0.707;0.736;1.000"/>
                 <circle r="22" fill="#1f4fd1"/><path d="M-10 0l7 7 13-14" stroke="#fff" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
               </g>
+            </g>
             </g>
           </g>
         </svg>
@@ -346,7 +349,7 @@ const KLABEL={date:'오늘 날짜',sig:'서명',ini:'이니셜'};DEF.forEach(d=>
 const RULES=[['ini',/initial|이니셜/i],['dob',/birth|\bdob\b|생년월일/i],['date',/\bdate\b|날짜|일자|작성일/i],['sig',/\bsign|서명|싸인/i],['email',/e-?mail|이메일/i],['fax',/\bfax\b|팩스/i],['phone',/phone|\btel\b|mobile|\bcell|전화|연락처/i],['company',/company|business|organi[sz]ation|employer|\bfirm\b|회사|상호|업체/i],['zip',/\bzip|postal|우편/i],['city',/\bcity\b|도시/i],['state',/\bstate\b/i],['title',/\btitle\b|position|직함|직위/i],['address',/address|street|주소/i],['first',/first\s*name|given\s*name/i],['last',/last\s*name|surname|family\s*name/i],['name',/name|성명|이름/i]];
 
 let profile=LS.get('ps_profile',{}), custom=LS.get('ps_custom',[]), sigs=LS.get('ps_sigs',{}), set=LS.get('ps_set',{datefmt:'us',auto:1,flatten:0});
-const APP_VERSION='v1.6.5';
+const APP_VERSION='v1.6.6';
 let doc=null, items=[], sel=null, mode='select', prevItems=null;
 
 function toast(msg,actLabel,act,mid){const t=$('#toast');t.classList.toggle('mid',!!mid);t.innerHTML='<span></span>';t.firstChild.textContent=msg;if(actLabel){const b=document.createElement('button');b.textContent=actLabel;b.onclick=()=>{t.hidden=true;act()};t.appendChild(b)}t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,actLabel?6000:2800)}
