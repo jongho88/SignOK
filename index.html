@@ -275,7 +275,7 @@ const KLABEL={date:'오늘 날짜',sig:'서명',ini:'이니셜'};DEF.forEach(d=>
 const RULES=[['ini',/initial|이니셜/i],['dob',/birth|\bdob\b|생년월일/i],['date',/\bdate\b|날짜|일자|작성일/i],['sig',/\bsign|서명|싸인/i],['email',/e-?mail|이메일/i],['fax',/\bfax\b|팩스/i],['phone',/phone|\btel\b|mobile|\bcell|전화|연락처/i],['company',/company|business|organi[sz]ation|employer|\bfirm\b|회사|상호|업체/i],['zip',/\bzip|postal|우편/i],['city',/\bcity\b|도시/i],['state',/\bstate\b/i],['title',/\btitle\b|position|직함|직위/i],['address',/address|street|주소/i],['first',/first\s*name|given\s*name/i],['last',/last\s*name|surname|family\s*name/i],['name',/name|성명|이름/i]];
 
 let profile=LS.get('ps_profile',{}), custom=LS.get('ps_custom',[]), sigs=LS.get('ps_sigs',{}), set=LS.get('ps_set',{datefmt:'us',auto:1,flatten:0});
-const APP_VERSION='v1.3.10';
+const APP_VERSION='v1.3.11';
 let doc=null, items=[], sel=null, mode='select', prevItems=null;
 
 function toast(msg,actLabel,act){const t=$('#toast');t.innerHTML='<span></span>';t.firstChild.textContent=msg;if(actLabel){const b=document.createElement('button');b.textContent=actLabel;b.onclick=()=>{t.hidden=true;act()};t.appendChild(b)}t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,actLabel?6000:2800)}
@@ -380,7 +380,7 @@ async function canvasesToPdf(cvs,paper,name){const {PDFDocument}=PDFLib,out=awai
     if(paper==='fit'){W=612;H=612*c.height/c.width;m=0}else{[W,H]=paper==='a4'?[595.3,841.9]:[612,792];if(c.width>c.height)[W,H]=[H,W];m=14}
     const pg=out.addPage([W,H]),sc=Math.min((W-2*m)/c.width,(H-2*m)/c.height),w=c.width*sc,h=c.height*sc;pg.drawImage(jpg,{x:(W-w)/2,y:(H-h)/2,width:w,height:h})}
   out.setTitle(name);const bytes=await out.save();await openBytes(name,new Uint8Array(bytes))}
-$('#scanMake').onclick=async()=>{if(!window.PDFLib){toast('PDF 도구를 불러오지 못했어요. 인터넷 연결을 확인해 주세요');return}const b=$('#scanMake');const lbl=b.innerHTML;b.disabled=true;b.textContent='만드는 중…';
+$('#scanMake').onclick=async()=>{if(!window.PDFLib){toast('PDF 도구를 불러오지 못했어요. 인터넷 연결을 확인해 주세요');return}const b=$('#scanMake');b.disabled=true;b.textContent='만드는 중…';
   try{const f=$('#scanFilter').value,cvs=scans.map(s=>process(s,2400,f)),d=new Date(),p=n=>String(n).padStart(2,'0');
     await canvasesToPdf(cvs,$('#scanPaper').value,`scan_${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}.pdf`);
     scans=[];$('#scanModal').hidden=true;if(doc){doc.converted=true;setStatus()}}
@@ -556,7 +556,7 @@ async function buildPdf(){const {PDFDocument,StandardFonts,rgb,PDFTextField}=PDF
     else if(it.text){try{f&&f.setText&&f.setText(undefined)}catch(e){}await drawTxt(pages[it.page],P,it,it.text,it.x+2,it.y+(it.h-it.size)/2,it.size)}}
   if(form){try{form.updateFieldAppearances(font)}catch(e){}if(set.flatten)try{form.flatten()}catch(e){}}
   return out.save()}
-$('#saveBtn').onclick=async()=>{const b=$('#saveBtn');b.disabled=true;b.textContent='만드는 중…';
+$('#saveBtn').onclick=async()=>{const b=$('#saveBtn'),lbl=b.innerHTML;b.disabled=true;b.textContent='만드는 중…';
   try{const bytes=await buildPdf(),fname=doc.name.replace(/\.pdf$/i,'')+'_signed.pdf',blob=new Blob([bytes],{type:'application/pdf'});
     LS.set(tplKey(),items.map(({id,...r})=>r));
     const file=new File([blob],fname,{type:'application/pdf'}),mobile=matchMedia('(pointer:coarse)').matches;
