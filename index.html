@@ -276,7 +276,7 @@ const KLABEL={date:'오늘 날짜',sig:'서명',ini:'이니셜'};DEF.forEach(d=>
 const RULES=[['ini',/initial|이니셜/i],['dob',/birth|\bdob\b|생년월일/i],['date',/\bdate\b|날짜|일자|작성일/i],['sig',/\bsign|서명|싸인/i],['email',/e-?mail|이메일/i],['fax',/\bfax\b|팩스/i],['phone',/phone|\btel\b|mobile|\bcell|전화|연락처/i],['company',/company|business|organi[sz]ation|employer|\bfirm\b|회사|상호|업체/i],['zip',/\bzip|postal|우편/i],['city',/\bcity\b|도시/i],['state',/\bstate\b/i],['title',/\btitle\b|position|직함|직위/i],['address',/address|street|주소/i],['first',/first\s*name|given\s*name/i],['last',/last\s*name|surname|family\s*name/i],['name',/name|성명|이름/i]];
 
 let profile=LS.get('ps_profile',{}), custom=LS.get('ps_custom',[]), sigs=LS.get('ps_sigs',{}), set=LS.get('ps_set',{datefmt:'us',auto:1,flatten:0});
-const APP_VERSION='v1.3.12';
+const APP_VERSION='v1.3.13';
 let doc=null, items=[], sel=null, mode='select', prevItems=null;
 
 function toast(msg,actLabel,act){const t=$('#toast');t.innerHTML='<span></span>';t.firstChild.textContent=msg;if(actLabel){const b=document.createElement('button');b.textContent=actLabel;b.onclick=()=>{t.hidden=true;act()};t.appendChild(b)}t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,actLabel?6000:2800)}
@@ -400,15 +400,16 @@ const tplKey=()=>'ps_tpl:'+doc.name+':'+doc.pages.length;
 async function openPdf(file){openBytes(file.name,new Uint8Array(await file.arrayBuffer()))}
 async function openBytes(name,bytes){
   if(!window.pdfjsLib||!window.PDFLib){toast('PDF 도구를 불러오지 못했어요. 인터넷 연결을 확인해 주세요');return}
+  let me=null;
   try{
     const pdf=await pdfjsLib.getDocument({data:bytes.slice()}).promise;
-    doc={name,bytes,pdf,pages:[]};items=[];sel=null;prevItems=null;
+    doc=me={name,bytes,pdf,pages:[]};items=[];sel=null;prevItems=null;
     $('#emptyDoc').hidden=true;$('#docArea').hidden=false;$('#tools').hidden=false;
     for(let i=0;i<pdf.numPages;i++){const page=await pdf.getPage(i+1),vp=page.getViewport({scale:1});doc.pages.push({page,w:vp.width,h:vp.height,view:page.view,vp1:vp,scale:1})}
-    await renderPages();
+    await renderPages();if(doc!==me)return;
     const tpl=LS.get(tplKey(),null);$('#tplBanner').hidden=!tpl;
     if(set.auto)await detect();else{await detect(true);setStatus()}
-  }catch(err){console.error(err);toast('이 PDF를 열 수 없어요 (암호가 걸렸거나 손상된 파일일 수 있어요)')}
+  }catch(err){if(me&&doc!==me)return;console.error(err);toast('이 PDF를 열 수 없어요 (암호가 걸렸거나 손상된 파일일 수 있어요)')}
 }
 async function renderPages(){const wrap=$('#pages'),avail=Math.min(wrap.clientWidth||$('main').clientWidth-24,940),dpr=Math.min(devicePixelRatio||1,2.5);wrap.innerHTML='';
   for(let i=0;i<doc.pages.length;i++){const P=doc.pages[i];P.scale=avail/P.w;const vp=P.page.getViewport({scale:P.scale*dpr});
@@ -419,8 +420,8 @@ async function renderPages(){const wrap=$('#pages'),avail=Math.min(wrap.clientWi
 function sigItem(kind,page,x,y,h){const s=sigs[kind],r=s?s.w/s.h:(kind==='sig'?3.2:1.6);return {id:uid(),page,type:kind,key:kind,x,y,w:h*r,h}}
 
 async function detect(fieldsOnly){
-  items=[];let nField=0,nFilled=0,nFlat=0,usedOcr=false;
-  for(let i=0;i<doc.pages.length;i++){const P=doc.pages[i];let anns=[];try{anns=await P.page.getAnnotations()}catch(e){}
+  const D=doc;items=[];let nField=0,nFilled=0,nFlat=0,usedOcr=false;
+  for(let i=0;i<D.pages.length;i++){if(doc!==D)return;const P=D.pages[i];let anns=[];try{anns=await P.page.getAnnotations()}catch(e){}
     const ws=anns.filter(a=>a.subtype==='Widget'&&a.rect);
     for(const a of ws){const r=P.vp1.convertToViewportRectangle(a.rect),x=Math.min(r[0],r[2]),y=Math.min(r[1],r[3]),w=Math.abs(r[2]-r[0]),h=Math.abs(r[3]-r[1]);
       const label=(a.fieldName||'')+' '+(a.alternativeText||'');
@@ -436,11 +437,11 @@ async function detect(fieldsOnly){
       for(const t of tc.items){const s=(t.str||'').trim();if(!s||s.length>34||s.split(/\s+/).length>5)continue;if(s.length>12&&!/[:_]\s*$/.test(s))continue;
         const fs=Math.hypot(t.transform[2],t.transform[3])||10,[vx,vy]=P.vp1.convertToViewportPoint(t.transform[4],t.transform[5]);cands.push({s,xEnd:vx+(t.width||fs*s.length*0.5),base:vy,fs})}
       if(set.ocr!==0&&tc.items.map(t=>t.str||'').join('').trim().length<15){usedOcr=true;cands=await ocrCands(i)}
-    }catch(e){console.warn(e);if(usedOcr)toast('사진 속 글자를 읽지 못했어요. 인터넷 연결을 확인해 주세요')}
+    }catch(e){if(doc!==D)return;console.warn(e);if(usedOcr)toast('사진 속 글자를 읽지 못했어요. 인터넷 연결을 확인해 주세요')}
     for(const c of cands){const k=matchKey(c.s.replace(/[:_]+$/,''));if(!k)continue;const x=c.xEnd+6;if(x>P.w-30)continue;
       if(k==='sig'||k==='ini'){const h=Math.max(c.fs*2.6,22);items.push(sigItem(k,i,x,c.base-h+c.fs*0.35,h));nFlat++;continue}
       const v=val(k);if(!v)continue;const size=Math.min(Math.max(c.fs,8),12);items.push({id:uid(),page:i,type:'text',key:k,text:v,x,y:c.base-size*0.85,size});nFlat++}}
-  doc.usedOcr=usedOcr;
+  if(doc!==D)return;doc.usedOcr=usedOcr;
   doc.stat={nField,nFilled,nFlat};drawItems();setStatus();
 }
 function setStatus(){const s=doc.stat||{};let m=doc.pages.length+'쪽 · ';
