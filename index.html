@@ -108,10 +108,10 @@ input,select,textarea{font-size:16px;font-family:inherit;color:var(--ink);backgr
 .del{color:var(--warn);border-color:var(--warn)}
 .banner{background:var(--penbg);border:1px solid var(--pen);border-radius:12px;padding:10px 14px;margin-bottom:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .banner[hidden]{display:none}
-#toast{position:fixed;left:12px;right:12px;bottom:calc(20px + env(safe-area-inset-bottom));margin:0 auto;width:fit-content;max-width:560px;background:var(--ink);color:var(--bg);padding:10px 12px 10px 16px;border-radius:12px;z-index:60;font-size:15px;line-height:1.4;display:flex;gap:12px;align-items:center;box-shadow:0 6px 20px #0004}
+#toast{position:fixed;left:12px;right:12px;bottom:calc(20px + env(safe-area-inset-bottom));margin:0 auto;width:fit-content;max-width:560px;background:var(--ink);color:var(--bg);padding:8px 10px 8px 14px;border-radius:12px;z-index:60;font-size:13px;line-height:1.4;display:flex;gap:12px;align-items:center;box-shadow:0 6px 20px #0004}
 #toast span{flex:1 1 auto}
 #toast[hidden]{display:none}
-#toast button{flex:none;min-height:36px;padding:4px 12px;background:transparent;color:inherit;border-color:currentColor}
+#toast button{flex:none;min-height:32px;padding:3px 10px;font-size:12.5px;background:transparent;color:inherit;border-color:currentColor}
 .hint{font-size:13px;color:var(--mute)}
 .ver{font-size:12px;font-weight:400;color:var(--mute);margin-left:2px;align-self:flex-end;margin-bottom:3px}
 .mbox{max-height:calc(100dvh - 28px);overflow-y:auto}
@@ -276,7 +276,7 @@ const KLABEL={date:'오늘 날짜',sig:'서명',ini:'이니셜'};DEF.forEach(d=>
 const RULES=[['ini',/initial|이니셜/i],['dob',/birth|\bdob\b|생년월일/i],['date',/\bdate\b|날짜|일자|작성일/i],['sig',/\bsign|서명|싸인/i],['email',/e-?mail|이메일/i],['fax',/\bfax\b|팩스/i],['phone',/phone|\btel\b|mobile|\bcell|전화|연락처/i],['company',/company|business|organi[sz]ation|employer|\bfirm\b|회사|상호|업체/i],['zip',/\bzip|postal|우편/i],['city',/\bcity\b|도시/i],['state',/\bstate\b/i],['title',/\btitle\b|position|직함|직위/i],['address',/address|street|주소/i],['first',/first\s*name|given\s*name/i],['last',/last\s*name|surname|family\s*name/i],['name',/name|성명|이름/i]];
 
 let profile=LS.get('ps_profile',{}), custom=LS.get('ps_custom',[]), sigs=LS.get('ps_sigs',{}), set=LS.get('ps_set',{datefmt:'us',auto:1,flatten:0});
-const APP_VERSION='v1.3.13';
+const APP_VERSION='v1.3.14';
 let doc=null, items=[], sel=null, mode='select', prevItems=null;
 
 function toast(msg,actLabel,act){const t=$('#toast');t.innerHTML='<span></span>';t.firstChild.textContent=msg;if(actLabel){const b=document.createElement('button');b.textContent=actLabel;b.onclick=()=>{t.hidden=true;act()};t.appendChild(b)}t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,actLabel?6000:2800)}
