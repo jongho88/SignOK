@@ -25,6 +25,7 @@ header{background:var(--bg);border-bottom:1px solid var(--line);position:sticky;
 .logo{font-weight:700;font-size:19px;display:flex;align-items:center;gap:8px;margin-right:auto}
 .logo svg{width:26px;height:26px}
 .wm{font-size:21px;letter-spacing:-.01em}.wm1{color:var(--ink)}.wm2{color:var(--pen)}
+@media(max-width:600px){.top{gap:6px;padding:8px 10px;flex-wrap:nowrap}.logo{gap:6px}.logo svg{width:22px;height:22px}.wm{font-size:18px}.ver{font-size:10.5px}.tabs{padding:3px}.tabs button{padding:6px 9px;min-height:36px;font-size:14px}}
 .tabs{display:flex;gap:4px;background:var(--card);border-radius:12px;padding:4px}
 .tabs button{border:0;background:none;color:var(--mute);font-weight:600;font-size:15px;font-family:inherit;padding:8px 14px;border-radius:9px;min-height:40px;cursor:pointer}
 .tabs button.on{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px #0002}
@@ -283,7 +284,7 @@ const KLABEL={date:'오늘 날짜',sig:'서명',ini:'이니셜'};DEF.forEach(d=>
 const RULES=[['ini',/initial|이니셜/i],['dob',/birth|\bdob\b|생년월일/i],['date',/\bdate\b|날짜|일자|작성일/i],['sig',/\bsign|서명|싸인/i],['email',/e-?mail|이메일/i],['fax',/\bfax\b|팩스/i],['phone',/phone|\btel\b|mobile|\bcell|전화|연락처/i],['company',/company|business|organi[sz]ation|employer|\bfirm\b|회사|상호|업체/i],['zip',/\bzip|postal|우편/i],['city',/\bcity\b|도시/i],['state',/\bstate\b/i],['title',/\btitle\b|position|직함|직위/i],['address',/address|street|주소/i],['first',/first\s*name|given\s*name/i],['last',/last\s*name|surname|family\s*name/i],['name',/name|성명|이름/i]];
 
 let profile=LS.get('ps_profile',{}), custom=LS.get('ps_custom',[]), sigs=LS.get('ps_sigs',{}), set=LS.get('ps_set',{datefmt:'us',auto:1,flatten:0});
-const APP_VERSION='v1.4.0';
+const APP_VERSION='v1.4.1';
 let doc=null, items=[], sel=null, mode='select', prevItems=null;
 
 function toast(msg,actLabel,act){const t=$('#toast');t.innerHTML='<span></span>';t.firstChild.textContent=msg;if(actLabel){const b=document.createElement('button');b.textContent=actLabel;b.onclick=()=>{t.hidden=true;act()};t.appendChild(b)}t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,actLabel?6000:2800)}
