@@ -189,7 +189,7 @@ input,select,textarea{font-size:16px;font-family:inherit;color:var(--ink);backgr
     <div id="emptyDoc" class="empty-state">
       <div>
         <h1>서류를 열면<br>자동으로 입력됩니다.</h1>
-        <p>PDF의 입력 칸이나 "Name, Date, Signature" 같은 글자를 찾아서 미리 저장한 정보와 서명을 넣어 줍니다. 종이 서류는 사진으로 찍으면 PDF로 바꾸고, 사진 속 글자도 읽어서 채워 드려요.</p>
+        <p>PDF의 입력 칸이나 "Name, Date, Signature" 같은 글자를 찾아서 미리 저장한 정보와 서명을 넣어 줍니다. 종이 서류는 사진으로 찍으면 PDF로 바꾸고, 빈칸을 찾아 자동으로 입력됩니다.</p>
         <div class="row"><button class="pri" id="openBtn">파일 열기</button><button id="camBtn">사진 찍기</button></div>
         <p class="hint" style="margin:8px 0 0">PDF, 사진(JPG·PNG·HEIC), 텍스트 파일을 열 수 있어요.</p>
         <ul class="check" id="checklist"></ul>
@@ -313,7 +313,7 @@ const KLABEL={date:'오늘 날짜',sig:'서명',ini:'이니셜'};DEF.forEach(d=>
 const RULES=[['ini',/initial|이니셜/i],['dob',/birth|\bdob\b|생년월일/i],['date',/\bdate\b|날짜|일자|작성일/i],['sig',/\bsign|서명|싸인/i],['email',/e-?mail|이메일/i],['fax',/\bfax\b|팩스/i],['phone',/phone|\btel\b|mobile|\bcell|전화|연락처/i],['company',/company|business|organi[sz]ation|employer|\bfirm\b|회사|상호|업체/i],['zip',/\bzip|postal|우편/i],['city',/\bcity\b|도시/i],['state',/\bstate\b/i],['title',/\btitle\b|position|직함|직위/i],['address',/address|street|주소/i],['first',/first\s*name|given\s*name/i],['last',/last\s*name|surname|family\s*name/i],['name',/name|성명|이름/i]];
 
 let profile=LS.get('ps_profile',{}), custom=LS.get('ps_custom',[]), sigs=LS.get('ps_sigs',{}), set=LS.get('ps_set',{datefmt:'us',auto:1,flatten:0});
-const APP_VERSION='v1.5.6';
+const APP_VERSION='v1.5.7';
 let doc=null, items=[], sel=null, mode='select', prevItems=null;
 
 function toast(msg,actLabel,act,mid){const t=$('#toast');t.classList.toggle('mid',!!mid);t.innerHTML='<span></span>';t.firstChild.textContent=msg;if(actLabel){const b=document.createElement('button');b.textContent=actLabel;b.onclick=()=>{t.hidden=true;act()};t.appendChild(b)}t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,actLabel?6000:2800)}
