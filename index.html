@@ -54,7 +54,8 @@ main{max-width:980px;margin:0 auto;padding:18px max(3vw,12px) 160px}
 .it img{width:100%;height:100%;display:block;pointer-events:none}
 .it .ph{width:100%;height:100%;border:1.5px dashed var(--pen);color:#1f4fd1;font:600 11px sans-serif;display:grid;place-items:center;background:#ffffffcc}
 .it.on{outline:2px solid #1f4fd1;outline-offset:2px}
-.it .hd{display:none;position:absolute;right:-11px;bottom:-11px;width:22px;height:22px;border-radius:50%;background:#1f4fd1;border:3px solid #fff;box-shadow:0 1px 3px #0005}
+.it .hd{display:none;position:absolute;right:-16px;bottom:-16px;width:14px;height:14px;border-radius:50%;background:#1f4fd1;border:2px solid #fff;box-shadow:0 1px 3px #0005}
+.it .hd::before{content:'';position:absolute;inset:-12px}
 .it.on .hd{display:block}
 .it.field .hd{display:none!important}
 .empty-state{background:var(--bg);border-radius:18px;padding:clamp(22px,4vw,44px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center}
@@ -89,12 +90,12 @@ input,select,textarea{font-size:16px;font-family:inherit;color:var(--ink);backgr
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--bg);border-top:1px solid var(--line);box-shadow:0 -6px 20px #0002;padding:8px max(3vw,10px) calc(8px + env(safe-area-inset-bottom))}
 .sheet[hidden]{display:none}
 .sheet .in{max-width:980px;margin:0 auto;display:grid;gap:8px}
-.srow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.srow>input,.srow>textarea{flex:1 1 200px;min-height:42px;padding:8px 10px}
-.sbtn{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap;align-items:center}
+.srow{display:flex;gap:8px;align-items:center}
+.srow>input,.srow>textarea{flex:1 1 auto;min-height:42px;padding:8px 10px}
+.sbtn{display:flex;gap:6px;align-items:center}
 .mvg{display:flex;gap:3px;margin-right:4px}
 .mvg button{min-width:40px;padding:6px 0;justify-content:center;font-size:17px;background:var(--card)}
-@media(max-width:600px){.sbtn{gap:4px;margin-left:0}.sbtn button{padding:6px 9px}.mvg button{min-width:38px}}
+@media(max-width:600px){.sbtn{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.mvg{display:contents}.sbtn button,.mvg button{min-width:0;padding:6px 0;justify-content:center;font-size:14px}}
 .sbtn button{min-height:42px;padding:6px 11px;font-size:14px}
 .more{min-height:36px;font-size:14px;padding:4px 12px;justify-self:start;background:var(--card)}
 .chipbox{display:grid;gap:8px;max-height:28vh;overflow-y:auto;padding-right:2px}
@@ -274,7 +275,7 @@ const KLABEL={date:'오늘 날짜',sig:'서명',ini:'이니셜'};DEF.forEach(d=>
 const RULES=[['ini',/initial|이니셜/i],['dob',/birth|\bdob\b|생년월일/i],['date',/\bdate\b|날짜|일자|작성일/i],['sig',/\bsign|서명|싸인/i],['email',/e-?mail|이메일/i],['fax',/\bfax\b|팩스/i],['phone',/phone|\btel\b|mobile|\bcell|전화|연락처/i],['company',/company|business|organi[sz]ation|employer|\bfirm\b|회사|상호|업체/i],['zip',/\bzip|postal|우편/i],['city',/\bcity\b|도시/i],['state',/\bstate\b/i],['title',/\btitle\b|position|직함|직위/i],['address',/address|street|주소/i],['first',/first\s*name|given\s*name/i],['last',/last\s*name|surname|family\s*name/i],['name',/name|성명|이름/i]];
 
 let profile=LS.get('ps_profile',{}), custom=LS.get('ps_custom',[]), sigs=LS.get('ps_sigs',{}), set=LS.get('ps_set',{datefmt:'us',auto:1,flatten:0});
-const APP_VERSION='v1.3.6';
+const APP_VERSION='v1.3.7';
 let doc=null, items=[], sel=null, mode='select', prevItems=null;
 
 function toast(msg,actLabel,act){const t=$('#toast');t.innerHTML='<span></span>';t.firstChild.textContent=msg;if(actLabel){const b=document.createElement('button');b.textContent=actLabel;b.onclick=()=>{t.hidden=true;act()};t.appendChild(b)}t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,actLabel?6000:2800)}
@@ -496,9 +497,9 @@ function renderSheet(){const sh=$('#sheet'),it=sel&&byId(sel);if(!it||$('#v-doc'
       return c.length?`<div class="cg"><span class="cgl">${t}</span><div class="cgb">${c.map(([k,v])=>`<button data-chip="${esc(k)}"${it.key===k?' class="on"':''}><small>${esc(SHORT[k]||keyLabel(k))}</small>${esc(v)}</button>`).join('')}</div></div>`:''};
     chips=CGROUPS.map(([t,ks])=>grp(t,ks)).join('')+grp('직접 추가',custom.map(c=>'c:'+c.id))}
   const ph=it.type==='field'&&it.field?esc(it.field):'넣을 글자',inp=it.multi?`<textarea id="txt" rows="2" placeholder="${ph}">${esc(it.text)}</textarea>`:`<input id="txt" value="${esc(it.text)}" placeholder="${ph}" autocomplete="off">`;
-  $('#sheetIn').innerHTML=isTxt?`<div class="srow">${inp}<div class="sbtn">${it.type!=='field'?MVB:''}<button data-sz="-1" aria-label="글자 작게">가−</button><button data-sz="1" aria-label="글자 크게">가+</button>${it.type==='text'?'<button class="del" data-rm>삭제</button>':'<button data-clr>비우기</button>'}<button class="pri" data-done>완료</button></div></div>
+  $('#sheetIn').innerHTML=isTxt?`<div class="srow">${inp}<button class="pri" data-done>완료</button></div><div class="sbtn">${it.type!=='field'?MVB:''}<button data-sz="-1" aria-label="글자 작게">가−</button><button data-sz="1" aria-label="글자 크게">가+</button>${it.type==='text'?'<button class="del" data-rm>삭제</button>':'<button data-clr>비우기</button>'}</div>
     ${chips?`<button class="more" data-more aria-expanded="${chipOpen}">${chipOpen?'내 정보 접기 ▴':'내 정보에서 고르기 ▾'}</button>${chipOpen?'<div class="chipbox">'+chips+'</div>':''}`:''}`
-   :`<div class="srow"><span class="hint grow">화살표나 끌어서 옮기기</span><div class="sbtn">${it.type!=='field'?MVB:''}<button data-sz="-1">작게</button><button data-sz="1">크게</button><button class="del" data-rm>삭제</button><button class="pri" data-done>완료</button></div></div>`;
+   :`<div class="srow"><span class="hint grow">화살표나 끌어서 옮기기</span><button class="pri" data-done>완료</button></div><div class="sbtn">${MVB}<button data-sz="-1">작게</button><button data-sz="1">크게</button><button class="del" data-rm>삭제</button></div>`;
   requestAnimationFrame(()=>{const h=sh.offsetHeight;$('main').style.paddingBottom=(h+40)+'px';const el=elOf(sel);if(!el)return;const r=el.getBoundingClientRect(),lim=innerHeight-h-16;if(r.bottom>lim)scrollBy({top:r.bottom-lim+24,behavior:'smooth'})})}
 $('#sheetIn').addEventListener('input',e=>{if(e.target.id!=='txt')return;const it=byId(sel);it.text=e.target.value;it.key=null;const el=elOf(it.id);if(el){el.firstChild&&el.firstChild.nodeType===3?el.firstChild.nodeValue=it.text:el.prepend(document.createTextNode(it.text));el.classList.toggle('empty',it.type==='field'&&!it.text)}});
 function moveBy(it,mv,st){const [dx,dy]=mv.split(',').map(Number),P=doc.pages[it.page];it.x=Math.max(-5,Math.min(P.w-5,it.x+dx*st));it.y=Math.max(-5,Math.min(P.h-5,it.y+dy*st));const el=elOf(it.id);if(el)place(el,it)}
