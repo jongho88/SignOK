@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="PDF 사인">
-<title>PDF 사인</title>
+<meta name="apple-mobile-web-app-title" content="EasySign">
+<title>EasySign</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -24,6 +24,7 @@ header{background:var(--bg);border-bottom:1px solid var(--line);position:sticky;
 .top{display:flex;align-items:center;gap:12px;padding:10px max(3vw,12px);flex-wrap:wrap}
 .logo{font-weight:700;font-size:19px;display:flex;align-items:center;gap:8px;margin-right:auto}
 .logo svg{width:26px;height:26px}
+.wm{font-size:21px;letter-spacing:-.01em}.wm1{color:var(--ink)}.wm2{color:var(--pen)}
 .tabs{display:flex;gap:4px;background:var(--card);border-radius:12px;padding:4px}
 .tabs button{border:0;background:none;color:var(--mute);font-weight:600;font-size:15px;font-family:inherit;padding:8px 14px;border-radius:9px;min-height:40px;cursor:pointer}
 .tabs button.on{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px #0002}
@@ -135,7 +136,7 @@ input,select,textarea{font-size:16px;font-family:inherit;color:var(--ink);backgr
 <body>
 <header>
   <div class="top">
-    <div class="logo"><svg viewBox="0 0 26 26" aria-hidden="true"><rect x="4" y="2" width="16" height="21" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7 16c2-3 3 2 5-1s2 2 4 0" fill="none" stroke="#1f4fd1" stroke-width="2" stroke-linecap="round"/><path d="M7 7h10M7 10.5h7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>PDF 사인<span class="ver" id="ver"></span></div>
+    <div class="logo"><svg viewBox="0 0 26 26" aria-hidden="true"><rect x="4" y="2" width="16" height="21" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7 16c2-3 3 2 5-1s2 2 4 0" fill="none" stroke="#1f4fd1" stroke-width="2" stroke-linecap="round"/><path d="M7 7h10M7 10.5h7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="wm"><span class="wm1">Easy</span><span class="wm2">Sign</span></span><span class="ver" id="ver"></span></div>
     <nav class="tabs" role="tablist">
       <button class="on" data-v="doc">서류</button>
       <button data-v="info">내 정보</button>
@@ -216,7 +217,7 @@ input,select,textarea{font-size:16px;font-family:inherit;color:var(--ink);backgr
     <div class="card">
       <h2>설정</h2>
       <div class="grid">
-        <p class="hint" style="grid-column:1/-1;margin:0">PDF 사인 <span id="ver2"></span> · 서명과 정보는 이 기기에만 저장돼요</p>
+        <p class="hint" style="grid-column:1/-1;margin:0">EasySign <span id="ver2"></span> · 서명과 정보는 이 기기에만 저장돼요</p>
         <label class="f">날짜 형식<select id="dateFmt"><option value="us">11/29/2026 (미국식)</option><option value="iso">2026-11-29</option><option value="kr">2026년 11월 29일</option><option value="long">November 29, 2026</option></select></label>
         <label class="f">서류 열 때<select id="autoSet"><option value="1">자동으로 채우기</option><option value="0">채우지 않고 직접 넣기</option></select></label>
         <label class="f">사진 서류 글자 읽기 (OCR)<select id="ocrSet"><option value="1">켜기 — 사진에서도 칸을 찾아 채움</option><option value="0">끄기</option></select></label>
@@ -282,7 +283,7 @@ const KLABEL={date:'오늘 날짜',sig:'서명',ini:'이니셜'};DEF.forEach(d=>
 const RULES=[['ini',/initial|이니셜/i],['dob',/birth|\bdob\b|생년월일/i],['date',/\bdate\b|날짜|일자|작성일/i],['sig',/\bsign|서명|싸인/i],['email',/e-?mail|이메일/i],['fax',/\bfax\b|팩스/i],['phone',/phone|\btel\b|mobile|\bcell|전화|연락처/i],['company',/company|business|organi[sz]ation|employer|\bfirm\b|회사|상호|업체/i],['zip',/\bzip|postal|우편/i],['city',/\bcity\b|도시/i],['state',/\bstate\b/i],['title',/\btitle\b|position|직함|직위/i],['address',/address|street|주소/i],['first',/first\s*name|given\s*name/i],['last',/last\s*name|surname|family\s*name/i],['name',/name|성명|이름/i]];
 
 let profile=LS.get('ps_profile',{}), custom=LS.get('ps_custom',[]), sigs=LS.get('ps_sigs',{}), set=LS.get('ps_set',{datefmt:'us',auto:1,flatten:0});
-const APP_VERSION='v1.3.22';
+const APP_VERSION='v1.4.0';
 let doc=null, items=[], sel=null, mode='select', prevItems=null;
 
 function toast(msg,actLabel,act){const t=$('#toast');t.innerHTML='<span></span>';t.firstChild.textContent=msg;if(actLabel){const b=document.createElement('button');b.textContent=actLabel;b.onclick=()=>{t.hidden=true;act()};t.appendChild(b)}t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,actLabel?6000:2800)}
