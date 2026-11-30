@@ -385,7 +385,7 @@ const KLABEL={date:'오늘 날짜',sig:'서명',ini:'이니셜'};DEF.forEach(d=>
 const RULES=[['ini',/initial|이니셜/i],['dob',/birth|\bdob\b|생년월일/i],['date',/\bdate\b|날짜|일자|작성일/i],['sig',/\bsign|서명|싸인/i],['email',/e-?mail|이메일/i],['fax',/\bfax\b|팩스/i],['phone',/phone|\btel\b|mobile|\bcell|전화|연락처/i],['company',/company|business|organi[sz]ation|employer|\bfirm\b|회사|상호|업체/i],['zip',/\bzip|postal|우편/i],['city',/\bcity\b|도시/i],['state',/\bstate\b/i],['title',/\btitle\b|position|직함|직위/i],['address',/address|street|주소/i],['first',/first\s*name|given\s*name/i],['last',/last\s*name|surname|family\s*name/i],['name',/name|성명|이름/i]];
 
 let profile=LS.get('ps_profile',{}), custom=LS.get('ps_custom',[]), sigs=LS.get('ps_sigs',{}), set=LS.get('ps_set',{datefmt:'us',auto:1,flatten:0});
-const APP_VERSION='v1.8.0';
+const APP_VERSION='v1.8.1';
 let doc=null, items=[], sel=null, mode='select', prevItems=null;
 
 function toast(msg,actLabel,act,mid){const t=$('#toast');t.classList.toggle('mid',!!mid);t.innerHTML='<span></span>';t.firstChild.textContent=msg;if(actLabel){const b=document.createElement('button');b.textContent=actLabel;b.onclick=()=>{t.hidden=true;act()};t.appendChild(b)}t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,actLabel?6000:2800)}
@@ -716,7 +716,7 @@ function setLang(l){LANG=l;LS.set('ps_lang',l);applyLang()}
 $('#langBtn').onclick=()=>setLang(LANG==='ko'?'en':'ko');$('#langSel').onchange=e=>setLang(e.target.value);
 window.addEventListener('resize',()=>{clearTimeout(window.__fbt);window.__fbt=setTimeout(fitButtons,150)});
 {const h=$('#heroSvg'),rb=$('#replayBtn');let tm;const showR=ms=>{clearTimeout(tm);rb.classList.remove('show');tm=setTimeout(()=>rb.classList.add('show'),ms)};
- if(h&&matchMedia('(prefers-reduced-motion: reduce)').matches&&h.pauseAnimations){h.pauseAnimations();h.setCurrentTime(6);rb.hidden=true}else showR(3300);
+ if(h&&matchMedia('(prefers-reduced-motion: reduce)').matches&&h.pauseAnimations){h.pauseAnimations();h.setCurrentTime(6);rb.hidden=true}else if(h&&h.pauseAnimations&&'IntersectionObserver' in window){h.pauseAnimations();h.setCurrentTime(0);const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();h.setCurrentTime(0);h.unpauseAnimations();showR(3300)}},{threshold:0.6});io.observe(h)}else showR(3300);
  rb.onclick=e=>{e.stopPropagation();if(h.setCurrentTime){h.setCurrentTime(0);h.unpauseAnimations&&h.unpauseAnimations()}showR(3300)}}
 /* ---------- 공유: 카카오톡 / QR ---------- */
 const APP_URL=location.origin+location.pathname;
