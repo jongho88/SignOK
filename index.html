@@ -128,6 +128,10 @@ input,select,textarea{font-size:16px;font-family:inherit;color:var(--ink);backgr
 .scan .row{gap:4px;justify-content:space-between}
 .scan button{min-height:38px;padding:4px 9px;font-size:14px}
 .scan b{font-size:13px;color:var(--mute)}
+.cropbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}.cropbar.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.cropbar button{justify-content:center;font-size:15px;padding:6px 4px}
+#cropStage{position:relative;width:100%;aspect-ratio:3/1;background:#fff;border:2px solid var(--pen);border-radius:10px;overflow:hidden;touch-action:none;cursor:grab;background-image:linear-gradient(transparent 74%,#1f4fd122 74%,#1f4fd122 75%,transparent 75%)}
+#cropCv{position:absolute;inset:0;width:100%;height:100%;display:block}
 .scanopt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:14px}
 .scanopt select{font-size:14px;min-height:40px;padding:6px 8px}
 .scanbar{position:sticky;bottom:-18px;background:var(--bg);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0 0;padding:10px 0 2px}
@@ -272,6 +276,16 @@ input,select,textarea{font-size:16px;font-family:inherit;color:var(--ink);backgr
   </div>
 </div>
 
+<div class="modal" id="cropModal" hidden>
+  <div class="mbox">
+    <h3 id="cropTitle">서명 사진 맞추기</h3>
+    <p class="hint" style="margin:0 0 10px">서명이 틀 안에 크게 들어오도록 끌어서 옮기고, 두 손가락으로 벌리거나 버튼으로 확대하세요. 흰 배경은 저장할 때 지워져요.</p>
+    <div id="cropStage"><canvas id="cropCv"></canvas></div>
+    <div class="cropbar"><button id="cropOut" aria-label="축소">−</button><button id="cropIn" aria-label="확대">+</button><button id="cropRot">↻ 돌리기</button><button id="cropFitBtn">처음대로</button></div>
+    <div class="cropbar two"><button id="cropCancel">취소</button><button class="pri" id="cropSave">저장</button></div>
+  </div>
+</div>
+
 <div class="sheet" id="sheet" hidden><div class="in" id="sheetIn"></div></div>
 <div id="toast" hidden></div>
 
@@ -288,7 +302,7 @@ const KLABEL={date:'오늘 날짜',sig:'서명',ini:'이니셜'};DEF.forEach(d=>
 const RULES=[['ini',/initial|이니셜/i],['dob',/birth|\bdob\b|생년월일/i],['date',/\bdate\b|날짜|일자|작성일/i],['sig',/\bsign|서명|싸인/i],['email',/e-?mail|이메일/i],['fax',/\bfax\b|팩스/i],['phone',/phone|\btel\b|mobile|\bcell|전화|연락처/i],['company',/company|business|organi[sz]ation|employer|\bfirm\b|회사|상호|업체/i],['zip',/\bzip|postal|우편/i],['city',/\bcity\b|도시/i],['state',/\bstate\b/i],['title',/\btitle\b|position|직함|직위/i],['address',/address|street|주소/i],['first',/first\s*name|given\s*name/i],['last',/last\s*name|surname|family\s*name/i],['name',/name|성명|이름/i]];
 
 let profile=LS.get('ps_profile',{}), custom=LS.get('ps_custom',[]), sigs=LS.get('ps_sigs',{}), set=LS.get('ps_set',{datefmt:'us',auto:1,flatten:0});
-const APP_VERSION='v1.4.4';
+const APP_VERSION='v1.5.0';
 let doc=null, items=[], sel=null, mode='select', prevItems=null;
 
 function toast(msg,actLabel,act){const t=$('#toast');t.innerHTML='<span></span>';t.firstChild.textContent=msg;if(actLabel){const b=document.createElement('button');b.textContent=actLabel;b.onclick=()=>{t.hidden=true;act()};t.appendChild(b)}t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,actLabel?6000:2800)}
@@ -340,8 +354,33 @@ $('#padCancel').onclick=()=>$('#padModal').hidden=true;
 $('#padSave').onclick=()=>{if(!padDirty){toast('먼저 서명을 그려 주세요');return}saveSig(padKind,trim(pad));$('#padModal').hidden=true};
 let upKind='sig';
 $('#v-sign').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.draw)openPad(b.dataset.draw);if(b.dataset.up){upKind=b.dataset.up;$('#sigFile').click()}if(b.dataset.clear){delete sigs[b.dataset.clear];LS.set('ps_sigs',sigs);renderSigs()}});
-$('#sigFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Image();img.onload=()=>{const sc=Math.min(1,1400/img.width),cv=document.createElement('canvas');cv.width=img.width*sc;cv.height=img.height*sc;const c=cv.getContext('2d');c.drawImage(img,0,0,cv.width,cv.height);
-  const id=c.getImageData(0,0,cv.width,cv.height),d=id.data;for(let i=0;i<d.length;i+=4){const l=(d[i]+d[i+1]+d[i+2])/3;if(l>185)d[i+3]=0;else if(l>120)d[i+3]=Math.round(d[i+3]*(185-l)/65)}c.putImageData(id,0,0);saveSig(upKind,trim(cv));URL.revokeObjectURL(img.src)};img.src=URL.createObjectURL(f);e.target.value=''};
+/* ---------- 서명 사진 맞추기 (확대·축소·이동·회전) ---------- */
+function cleanSig(cv){const c=cv.getContext('2d'),id=c.getImageData(0,0,cv.width,cv.height),d=id.data;
+  let sum=0,n=0;for(let i=0;i<d.length;i+=40){sum+=(d[i]+d[i+1]+d[i+2])/3;n++}const paper=Math.max(150,Math.min(235,sum/n)),hi=paper-25,lo=hi-65;
+  for(let i=0;i<d.length;i+=4){const l=(d[i]+d[i+1]+d[i+2])/3;if(l>hi)d[i+3]=0;else if(l>lo)d[i+3]=Math.round(d[i+3]*(hi-l)/(hi-lo))}c.putImageData(id,0,0);return trim(cv)}
+const crop={img:null,sc:1,ox:0,oy:0,rot:0},stage=$('#cropStage'),ptrs=new Map();
+function cropSize(){const r=stage.getBoundingClientRect();return [r.width,r.height]}
+function cropDraw(cv,k){const x=cv.getContext('2d'),[W,H]=cropSize(),i=crop.img;x.setTransform(1,0,0,1,0,0);x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);
+  x.setTransform(k,0,0,k,0,0);x.translate(W/2+crop.ox,H/2+crop.oy);x.rotate(crop.rot*Math.PI/180);x.scale(crop.sc,crop.sc);x.drawImage(i,-i.naturalWidth/2,-i.naturalHeight/2)}
+function cropRender(){const cv=$('#cropCv'),[W,H]=cropSize(),dpr=devicePixelRatio||1;if(cv.width!==Math.round(W*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}cropDraw(cv,dpr)}
+function cropFit(){const [W,H]=cropSize(),i=crop.img,t=crop.rot%180!==0,iw=t?i.naturalHeight:i.naturalWidth,ih=t?i.naturalWidth:i.naturalHeight;crop.sc=Math.min(W/iw,H/ih);crop.ox=crop.oy=0;cropRender()}
+function cropZoom(f,cx=0,cy=0){const ns=Math.max(0.02,Math.min(20,crop.sc*f)),r=ns/crop.sc;crop.ox=cx+(crop.ox-cx)*r;crop.oy=cy+(crop.oy-cy)*r;crop.sc=ns;cropRender()}
+function openCrop(img,kind){crop.img=img;crop.rot=0;upKind=kind;$('#cropTitle').textContent=(kind==='sig'?'서명':'이니셜')+' 사진 맞추기';stage.style.aspectRatio=kind==='sig'?'3 / 1':'2 / 1';$('#cropModal').hidden=false;requestAnimationFrame(cropFit)}
+stage.addEventListener('pointerdown',e=>{stage.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY])});
+stage.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;const prev=ptrs.get(e.pointerId);
+  if(ptrs.size===1){crop.ox+=e.clientX-prev[0];crop.oy+=e.clientY-prev[1];ptrs.set(e.pointerId,[e.clientX,e.clientY]);cropRender();return}
+  const [a,b]=[...ptrs.values()],d0=Math.hypot(a[0]-b[0],a[1]-b[1]),m0=[(a[0]+b[0])/2,(a[1]+b[1])/2];ptrs.set(e.pointerId,[e.clientX,e.clientY]);
+  const [c,d]=[...ptrs.values()],d1=Math.hypot(c[0]-d[0],c[1]-d[1]),m1=[(c[0]+d[0])/2,(c[1]+d[1])/2],r=stage.getBoundingClientRect(),[W,H]=cropSize();
+  crop.ox+=m1[0]-m0[0];crop.oy+=m1[1]-m0[1];if(d0>0)cropZoom(d1/d0,m1[0]-r.left-W/2,m1[1]-r.top-H/2);else cropRender()});
+['pointerup','pointercancel'].forEach(t=>stage.addEventListener(t,e=>ptrs.delete(e.pointerId)));
+stage.addEventListener('wheel',e=>{e.preventDefault();const r=stage.getBoundingClientRect(),[W,H]=cropSize();cropZoom(e.deltaY<0?1.1:1/1.1,e.clientX-r.left-W/2,e.clientY-r.top-H/2)},{passive:false});
+$('#cropIn').onclick=()=>cropZoom(1.2);$('#cropOut').onclick=()=>cropZoom(1/1.2);$('#cropFitBtn').onclick=cropFit;
+$('#cropRot').onclick=()=>{crop.rot=(crop.rot+90)%360;cropFit()};
+$('#cropCancel').onclick=()=>{$('#cropModal').hidden=true;if(crop.img)URL.revokeObjectURL(crop.img.src);crop.img=null};
+$('#cropSave').onclick=()=>{const [W]=cropSize(),k=Math.min(4,1400/W),[w,h]=cropSize(),cv=document.createElement('canvas');cv.width=Math.round(w*k);cv.height=Math.round(h*k);cropDraw(cv,k);
+  const r=cleanSig(cv);if(!r){toast('서명을 찾지 못했어요. 확대해서 서명이 틀 안에 크게 들어오게 맞춰 주세요');return}saveSig(upKind,r);$('#cropCancel').onclick()};
+window.addEventListener('resize',()=>{if(!$('#cropModal').hidden&&crop.img)cropRender()});
+$('#sigFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const img=new Image();img.onload=()=>openCrop(img,upKind);img.onerror=()=>toast('사진을 열 수 없어요');img.src=URL.createObjectURL(f)};
 
 /* ---------- 체크리스트 ---------- */
 function renderChecklist(){const n=DEF.filter(d=>profile[d[0]]).length+custom.filter(c=>c.value).length;
