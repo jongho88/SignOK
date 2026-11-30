@@ -99,7 +99,7 @@ input,select,textarea{font-size:16px;font-family:inherit;color:var(--ink);backgr
 .sbtn button{min-height:42px;padding:6px 11px;font-size:14px}
 .more{min-height:36px;font-size:14px;padding:4px 12px;justify-self:start;background:var(--card)}
 .chipbox{display:grid;gap:8px;max-height:28vh;overflow-y:auto;padding-right:2px}
-.cg{display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:8px;align-items:start}
+.cg{display:block}
 .cgl{font-size:13px;font-weight:600;color:var(--mute);padding-top:10px}
 .cgb{display:flex;flex-wrap:wrap;gap:6px}
 .cgb button{min-height:44px;padding:4px 11px;font-size:15px;border-radius:10px;background:var(--card);flex-direction:column;align-items:flex-start;gap:0;line-height:1.25;white-space:normal;text-align:left;max-width:100%}
@@ -275,7 +275,7 @@ const KLABEL={date:'오늘 날짜',sig:'서명',ini:'이니셜'};DEF.forEach(d=>
 const RULES=[['ini',/initial|이니셜/i],['dob',/birth|\bdob\b|생년월일/i],['date',/\bdate\b|날짜|일자|작성일/i],['sig',/\bsign|서명|싸인/i],['email',/e-?mail|이메일/i],['fax',/\bfax\b|팩스/i],['phone',/phone|\btel\b|mobile|\bcell|전화|연락처/i],['company',/company|business|organi[sz]ation|employer|\bfirm\b|회사|상호|업체/i],['zip',/\bzip|postal|우편/i],['city',/\bcity\b|도시/i],['state',/\bstate\b/i],['title',/\btitle\b|position|직함|직위/i],['address',/address|street|주소/i],['first',/first\s*name|given\s*name/i],['last',/last\s*name|surname|family\s*name/i],['name',/name|성명|이름/i]];
 
 let profile=LS.get('ps_profile',{}), custom=LS.get('ps_custom',[]), sigs=LS.get('ps_sigs',{}), set=LS.get('ps_set',{datefmt:'us',auto:1,flatten:0});
-const APP_VERSION='v1.3.8';
+const APP_VERSION='v1.3.9';
 let doc=null, items=[], sel=null, mode='select', prevItems=null;
 
 function toast(msg,actLabel,act){const t=$('#toast');t.innerHTML='<span></span>';t.firstChild.textContent=msg;if(actLabel){const b=document.createElement('button');b.textContent=actLabel;b.onclick=()=>{t.hidden=true;act()};t.appendChild(b)}t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,actLabel?6000:2800)}
@@ -494,7 +494,7 @@ const MVB='<span class="mvg"><button data-mv="-1,0" aria-label="왼쪽으로">�
 function renderSheet(){const sh=$('#sheet'),it=sel&&byId(sel);if(!it||$('#v-doc').hidden){sh.hidden=true;$('main').style.paddingBottom='';return}sh.hidden=false;
   const isTxt=it.type==='text'||it.type==='field';
   let chips='';if(isTxt){const seen=new Set(),grp=(t,ks)=>{const c=ks.map(k=>[k,val(k)]).filter(([k,v])=>v&&!seen.has(v.trim().toLowerCase())&&seen.add(v.trim().toLowerCase()));
-      return c.length?`<div class="cg"><span class="cgl">${t}</span><div class="cgb">${c.map(([k,v])=>`<button data-chip="${esc(k)}"${it.key===k?' class="on"':''}><small>${esc(SHORT[k]||keyLabel(k))}</small>${esc(v)}</button>`).join('')}</div></div>`:''};
+      return c.length?`<div class="cg"><div class="cgb">${c.map(([k,v])=>`<button data-chip="${esc(k)}"${it.key===k?' class="on"':''}><small>${esc(SHORT[k]||keyLabel(k))}</small>${esc(v)}</button>`).join('')}</div></div>`:''};
     chips=CGROUPS.map(([t,ks])=>grp(t,ks)).join('')+grp('직접 추가',custom.map(c=>'c:'+c.id))}
   const ph=it.type==='field'&&it.field?esc(it.field):'넣을 글자',inp=it.multi?`<textarea id="txt" rows="2" placeholder="${ph}">${esc(it.text)}</textarea>`:`<input id="txt" value="${esc(it.text)}" placeholder="${ph}" autocomplete="off">`;
   $('#sheetIn').innerHTML=isTxt?`<div class="srow">${inp}<button class="pri" data-done>완료</button></div><div class="sbtn">${it.type!=='field'?MVB:''}<button data-sz="-1" aria-label="글자 작게">가−</button><button data-sz="1" aria-label="글자 크게">가+</button>${it.type==='text'?'<button class="del" data-rm>삭제</button>':'<button data-clr>비우기</button>'}</div>
