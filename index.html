@@ -87,8 +87,13 @@ input,select,textarea{font-size:16px;font-family:inherit;color:var(--ink);backgr
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--bg);border-top:1px solid var(--line);box-shadow:0 -6px 20px #0002;padding:12px max(3vw,12px) calc(12px + env(safe-area-inset-bottom))}
 .sheet[hidden]{display:none}
 .sheet .in{max-width:980px;margin:0 auto;display:grid;gap:10px}
-.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
-.chips button{min-height:36px;padding:5px 11px;font-size:14px;border-radius:999px;background:var(--card)}
+.chipbox{display:grid;gap:8px;max-height:36vh;overflow-y:auto;padding-right:2px}
+.cg{display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:8px;align-items:start}
+.cgl{font-size:13px;font-weight:600;color:var(--mute);padding-top:10px}
+.cgb{display:flex;flex-wrap:wrap;gap:6px}
+.cgb button{min-height:44px;padding:4px 11px;font-size:15px;border-radius:10px;background:var(--card);flex-direction:column;align-items:flex-start;gap:0;line-height:1.25;white-space:normal;text-align:left;max-width:100%}
+.cgb button small{font-size:11px;color:var(--mute)}
+.cgb button.on{border-color:var(--pen);background:var(--penbg)}
 .del{color:var(--warn);border-color:var(--warn)}
 .banner{background:var(--penbg);border:1px solid var(--pen);border-radius:12px;padding:10px 14px;margin-bottom:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .banner[hidden]{display:none}
@@ -259,7 +264,7 @@ const KLABEL={date:'오늘 날짜',sig:'서명',ini:'이니셜'};DEF.forEach(d=>
 const RULES=[['ini',/initial|이니셜/i],['dob',/birth|\bdob\b|생년월일/i],['date',/\bdate\b|날짜|일자|작성일/i],['sig',/\bsign|서명|싸인/i],['email',/e-?mail|이메일/i],['fax',/\bfax\b|팩스/i],['phone',/phone|\btel\b|mobile|\bcell|전화|연락처/i],['company',/company|business|organi[sz]ation|employer|\bfirm\b|회사|상호|업체/i],['zip',/\bzip|postal|우편/i],['city',/\bcity\b|도시/i],['state',/\bstate\b/i],['title',/\btitle\b|position|직함|직위/i],['address',/address|street|주소/i],['first',/first\s*name|given\s*name/i],['last',/last\s*name|surname|family\s*name/i],['name',/name|성명|이름/i]];
 
 let profile=LS.get('ps_profile',{}), custom=LS.get('ps_custom',[]), sigs=LS.get('ps_sigs',{}), set=LS.get('ps_set',{datefmt:'us',auto:1,flatten:0});
-const APP_VERSION='v1.3.1';
+const APP_VERSION='v1.3.2';
 let doc=null, items=[], sel=null, mode='select', prevItems=null;
 
 function toast(msg,actLabel,act){const t=$('#toast');t.innerHTML='<span></span>';t.firstChild.textContent=msg;if(actLabel){const b=document.createElement('button');b.textContent=actLabel;b.onclick=()=>{t.hidden=true;act()};t.appendChild(b)}t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,actLabel?6000:2800)}
@@ -269,7 +274,11 @@ function matchKey(label){const l=norm(label).toLowerCase();if(!l.trim())return n
   for(const c of custom){const ws=(c.words||'').split(',').map(s=>s.trim().toLowerCase()).filter(Boolean);if(ws.some(w=>l.includes(w)))return 'c:'+c.id}
   for(const [k,re] of RULES){if(!re.test(l))continue;if(k==='sig'&&/name/.test(l))continue;return k}return null}
 function val(k){if(!k)return '';if(k==='date')return fmtDate(new Date());if(k.startsWith('c:')){const c=custom.find(c=>'c:'+c.id===k);return c?c.value||'':''}
+  if(k==='cityline'){const z=[profile.state,profile.zip].filter(Boolean).join(' ');return [profile.city,z].filter(Boolean).join(', ')}
+  if(k==='addrfull'){const c=val('cityline');return profile.address&&c?profile.address+', '+c:''}
   if(k==='name'&&!profile.name)return [profile.first,profile.last].filter(Boolean).join(' ');return profile[k]||''}
+const CGROUPS=[['이름',['name','first','last']],['회사',['company','title']],['주소',['addrfull','address','cityline','city','state','zip']],['연락처',['phone','fax','email']],['날짜',['date','dob']]];
+const SHORT={name:'전체 이름',first:'First name',last:'Last name',company:'회사·상호',title:'직함',addrfull:'전체 주소',address:'거리 주소',cityline:'도시, 주 ZIP',city:'도시',state:'주',zip:'ZIP',phone:'전화',fax:'팩스',email:'이메일',date:'오늘 날짜',dob:'생년월일'};
 function keyLabel(k){if(k&&k.startsWith('c:')){const c=custom.find(c=>'c:'+c.id===k);return c?c.label:''}return KLABEL[k]||''}
 
 /* ---------- 탭 ---------- */
@@ -471,9 +480,11 @@ function refresh(it){const old=elOf(it.id);if(!old)return;const n=itemEl(it);old
 /* ---------- 선택 항목 시트 ---------- */
 function renderSheet(){const sh=$('#sheet'),it=sel&&byId(sel);if(!it||$('#v-doc').hidden){sh.hidden=true;return}sh.hidden=false;
   const isTxt=it.type==='text'||it.type==='field';
-  const chips=isTxt?[...DEF.map(d=>d[0]),'date'].map(k=>[k,val(k)]).concat(custom.map(c=>['c:'+c.id,c.value])).filter(x=>x[1]).map(([k,v])=>`<button data-chip="${esc(k)}" title="${esc(keyLabel(k))}">${esc(v)}</button>`).join(''):'';
+  let chips='';if(isTxt){const seen=new Set(),grp=(t,ks)=>{const c=ks.map(k=>[k,val(k)]).filter(([k,v])=>v&&!seen.has(v.trim().toLowerCase())&&seen.add(v.trim().toLowerCase()));
+      return c.length?`<div class="cg"><span class="cgl">${t}</span><div class="cgb">${c.map(([k,v])=>`<button data-chip="${esc(k)}"${it.key===k?' class="on"':''}><small>${esc(SHORT[k]||keyLabel(k))}</small>${esc(v)}</button>`).join('')}</div></div>`:''};
+    chips=CGROUPS.map(([t,ks])=>grp(t,ks)).join('')+grp('직접 추가',custom.map(c=>'c:'+c.id))}
   $('#sheetIn').innerHTML=isTxt?`<div class="row"><strong>${it.type==='field'?'입력 칸'+(it.field?' · <span class="hint">'+esc(it.field)+'</span>':''):'글자'}</strong><span class="grow"></span><button data-sz="-1" aria-label="작게">가−</button><button data-sz="1" aria-label="크게">가+</button>${it.type==='text'?'<button class="del" data-rm>삭제</button>':'<button data-clr>비우기</button>'}<button data-done>완료</button></div>
-    <textarea id="txt" rows="1" style="resize:vertical">${esc(it.text)}</textarea>${chips?'<div class="chips">'+chips+'</div>':'<p class="hint">내 정보 탭에 값을 적어 두면 여기서 바로 골라 넣을 수 있어요.</p>'}`
+    <textarea id="txt" rows="1" style="resize:vertical">${esc(it.text)}</textarea>${chips?'<p class="hint" style="margin:0">눌러서 넣기</p><div class="chipbox">'+chips+'</div>':'<p class="hint">내 정보 탭에 값을 적어 두면 여기서 바로 골라 넣을 수 있어요.</p>'}`
    :`<div class="row"><strong>${{sig:'서명',ini:'이니셜',check:'체크 표시'}[it.type]}</strong><span class="hint grow">끌어서 옮기고, 파란 점을 끌어 크기를 바꿔요</span><button data-sz="-1">작게</button><button data-sz="1">크게</button><button class="del" data-rm>삭제</button><button data-done>완료</button></div>`}
 $('#sheetIn').addEventListener('input',e=>{if(e.target.id!=='txt')return;const it=byId(sel);it.text=e.target.value;it.key=null;const el=elOf(it.id);if(el){el.firstChild&&el.firstChild.nodeType===3?el.firstChild.nodeValue=it.text:el.prepend(document.createTextNode(it.text));el.classList.toggle('empty',it.type==='field'&&!it.text)}});
 $('#sheetIn').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const it=byId(sel);if(!it)return;
