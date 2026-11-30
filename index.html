@@ -257,7 +257,7 @@ input,select,textarea{font-size:16px;font-family:inherit;color:var(--ink);backgr
     <div class="scans" id="scans"></div>
     <div class="scanopt">
       <label class="f">보정<select id="scanFilter"><option value="doc">흑백 스캔</option><option value="color">컬러 스캔</option><option value="orig">원본 그대로</option></select></label>
-      <label class="f">용지<select id="scanPaper"><option value="letter">Letter (미국)</option><option value="a4">A4</option><option value="fit">사진 크기</option></select></label>
+      <label class="f">용지<select id="scanPaper"><option value="letter">Letter</option><option value="a4">A4</option><option value="fit">사진 크기</option></select></label>
     </div>
     <div class="scanbar">
       <button id="scanCam">+ <span class="lg">한 장 </span>더 찍기</button><button id="scanAdd">+ 사진 추가</button>
@@ -282,7 +282,7 @@ const KLABEL={date:'오늘 날짜',sig:'서명',ini:'이니셜'};DEF.forEach(d=>
 const RULES=[['ini',/initial|이니셜/i],['dob',/birth|\bdob\b|생년월일/i],['date',/\bdate\b|날짜|일자|작성일/i],['sig',/\bsign|서명|싸인/i],['email',/e-?mail|이메일/i],['fax',/\bfax\b|팩스/i],['phone',/phone|\btel\b|mobile|\bcell|전화|연락처/i],['company',/company|business|organi[sz]ation|employer|\bfirm\b|회사|상호|업체/i],['zip',/\bzip|postal|우편/i],['city',/\bcity\b|도시/i],['state',/\bstate\b/i],['title',/\btitle\b|position|직함|직위/i],['address',/address|street|주소/i],['first',/first\s*name|given\s*name/i],['last',/last\s*name|surname|family\s*name/i],['name',/name|성명|이름/i]];
 
 let profile=LS.get('ps_profile',{}), custom=LS.get('ps_custom',[]), sigs=LS.get('ps_sigs',{}), set=LS.get('ps_set',{datefmt:'us',auto:1,flatten:0});
-const APP_VERSION='v1.3.19';
+const APP_VERSION='v1.3.20';
 let doc=null, items=[], sel=null, mode='select', prevItems=null;
 
 function toast(msg,actLabel,act){const t=$('#toast');t.innerHTML='<span></span>';t.firstChild.textContent=msg;if(actLabel){const b=document.createElement('button');b.textContent=actLabel;b.onclick=()=>{t.hidden=true;act()};t.appendChild(b)}t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,actLabel?6000:2800)}
