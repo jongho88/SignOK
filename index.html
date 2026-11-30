@@ -35,6 +35,7 @@ header{background:var(--bg);border-bottom:1px solid var(--line);position:sticky;
 .trow{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .tools button{min-height:40px;padding:6px 11px;font-size:14px}
 .tl{font-size:13px;color:var(--mute);margin-right:2px}
+.cbx{width:20px;height:20px;display:block}
 @media(max-width:600px){.tools{padding:6px 8px;gap:5px}.trow{display:grid;gap:4px}.trow:first-child{grid-template-columns:repeat(5,minmax(0,1fr))}.modes{grid-template-columns:repeat(6,minmax(0,1fr))}.modes .tl,.trow .grow,.lg{display:none}.tools button{min-height:38px;padding:4px 2px;font-size:13px;justify-content:center;white-space:nowrap}}
 button,.btn{font-family:inherit;font-size:15px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:8px 13px;min-height:44px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
@@ -154,21 +155,20 @@ input,select,textarea{font-size:16px;font-family:inherit;color:var(--ink);backgr
   </div>
   <div class="tools" id="tools" hidden>
     <div class="trow">
-      <button id="openBtn2"><span class="lg">파일 </span>열기</button>
-      <button id="camBtn2">사진<span class="lg"> 찍기</span></button>
-      <button id="autoBtn">다시 채우기</button>
+      <button id="openBtn2">열기</button>
+      <button id="camBtn2">카메라</button>
+      <button id="autoBtn">자동 입력</button>
       <button id="closeBtn" class="del">취소</button>
       <span class="grow"></span>
-      <button class="pri" id="saveBtn"><span class="lg">완성 PDF </span>저장</button>
+      <button class="pri" id="saveBtn">저장</button>
     </div>
     <div class="trow modes">
-      <span class="tl">넣기</span>
-      <button class="mode on" data-m="select">선택<span class="lg">·이동</span></button>
-      <button class="mode" data-m="text">글자</button>
+      <button class="mode on" data-m="select">선택</button>
+      <button class="mode" data-m="text">텍스트</button>
       <button class="mode" data-m="sig">서명</button>
       <button class="mode" data-m="ini">이니셜</button>
       <button class="mode" data-m="date">날짜</button>
-      <button class="mode" data-m="check">✓<span class="lg"> 체크</span></button>
+      <button class="mode" data-m="check" aria-label="체크 표시"><svg class="cbx" viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="2.5" width="15" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6 10.3l2.8 2.8L14.3 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     </div>
   </div>
 </header>
@@ -302,7 +302,7 @@ const KLABEL={date:'오늘 날짜',sig:'서명',ini:'이니셜'};DEF.forEach(d=>
 const RULES=[['ini',/initial|이니셜/i],['dob',/birth|\bdob\b|생년월일/i],['date',/\bdate\b|날짜|일자|작성일/i],['sig',/\bsign|서명|싸인/i],['email',/e-?mail|이메일/i],['fax',/\bfax\b|팩스/i],['phone',/phone|\btel\b|mobile|\bcell|전화|연락처/i],['company',/company|business|organi[sz]ation|employer|\bfirm\b|회사|상호|업체/i],['zip',/\bzip|postal|우편/i],['city',/\bcity\b|도시/i],['state',/\bstate\b/i],['title',/\btitle\b|position|직함|직위/i],['address',/address|street|주소/i],['first',/first\s*name|given\s*name/i],['last',/last\s*name|surname|family\s*name/i],['name',/name|성명|이름/i]];
 
 let profile=LS.get('ps_profile',{}), custom=LS.get('ps_custom',[]), sigs=LS.get('ps_sigs',{}), set=LS.get('ps_set',{datefmt:'us',auto:1,flatten:0});
-const APP_VERSION='v1.5.1';
+const APP_VERSION='v1.5.2';
 let doc=null, items=[], sel=null, mode='select', prevItems=null;
 
 function toast(msg,actLabel,act){const t=$('#toast');t.innerHTML='<span></span>';t.firstChild.textContent=msg;if(actLabel){const b=document.createElement('button');b.textContent=actLabel;b.onclick=()=>{t.hidden=true;act()};t.appendChild(b)}t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,actLabel?6000:2800)}
