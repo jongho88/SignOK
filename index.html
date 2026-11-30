@@ -79,8 +79,12 @@ main{max-width:980px;margin:0 auto;padding:18px max(3vw,12px) 160px}
 label.f{display:grid;gap:4px;font-size:14px;color:var(--mute)}
 input,select,textarea{font-size:16px;font-family:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.cust{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1.3fr) auto;gap:8px;margin-bottom:8px}
-@media(max-width:600px){.cust{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.empty-state{grid-template-columns:minmax(0,1fr)}.tabs button{padding:8px 10px}}
+.cust{border:1px solid var(--line);border-radius:12px;padding:10px 12px 12px;margin-bottom:10px;background:var(--card)}
+.cust input{background:var(--bg)}
+.custh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.custh button{min-height:34px;padding:2px 12px;font-size:14px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
+@media(max-width:600px){.empty-state{grid-template-columns:minmax(0,1fr)}.tabs button{padding:8px 10px}}
 .sigbox{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
 .sigprev{height:120px;border:1px solid var(--line);border-radius:12px;background:#fff;display:grid;place-items:center;margin:8px 0;overflow:hidden}
 .sigprev img{max-width:90%;max-height:100px}
@@ -211,7 +215,7 @@ input,select,textarea{font-size:16px;font-family:inherit;color:var(--ink);backgr
     </div>
     <div class="card">
       <h2>직접 추가한 항목</h2>
-      <p class="sub">예: 항목 "Tax ID", 값, 찾을 단어 "ein, tax id" — 서류에 그 단어가 보이면 이 값을 넣어요. 찾을 단어는 쉼표로 구분.</p>
+      <p class="sub">서류에 따로 넣어야 하는 정보를 추가하세요. "서류에서 찾을 단어"를 비워 두면 항목 이름으로 찾아요.</p>
       <div id="custList"></div>
       <button id="addCust">+ 항목 추가</button>
     </div>
@@ -284,14 +288,14 @@ const KLABEL={date:'오늘 날짜',sig:'서명',ini:'이니셜'};DEF.forEach(d=>
 const RULES=[['ini',/initial|이니셜/i],['dob',/birth|\bdob\b|생년월일/i],['date',/\bdate\b|날짜|일자|작성일/i],['sig',/\bsign|서명|싸인/i],['email',/e-?mail|이메일/i],['fax',/\bfax\b|팩스/i],['phone',/phone|\btel\b|mobile|\bcell|전화|연락처/i],['company',/company|business|organi[sz]ation|employer|\bfirm\b|회사|상호|업체/i],['zip',/\bzip|postal|우편/i],['city',/\bcity\b|도시/i],['state',/\bstate\b/i],['title',/\btitle\b|position|직함|직위/i],['address',/address|street|주소/i],['first',/first\s*name|given\s*name/i],['last',/last\s*name|surname|family\s*name/i],['name',/name|성명|이름/i]];
 
 let profile=LS.get('ps_profile',{}), custom=LS.get('ps_custom',[]), sigs=LS.get('ps_sigs',{}), set=LS.get('ps_set',{datefmt:'us',auto:1,flatten:0});
-const APP_VERSION='v1.4.1';
+const APP_VERSION='v1.4.2';
 let doc=null, items=[], sel=null, mode='select', prevItems=null;
 
 function toast(msg,actLabel,act){const t=$('#toast');t.innerHTML='<span></span>';t.firstChild.textContent=msg;if(actLabel){const b=document.createElement('button');b.textContent=actLabel;b.onclick=()=>{t.hidden=true;act()};t.appendChild(b)}t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,actLabel?6000:2800)}
 function fmtDate(d){const m=d.getMonth()+1,dd=d.getDate(),y=d.getFullYear(),p=n=>String(n).padStart(2,'0');return {us:`${p(m)}/${p(dd)}/${y}`,iso:`${y}-${p(m)}-${p(dd)}`,kr:`${y}년 ${m}월 ${dd}일`,long:d.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}[set.datefmt]||`${p(m)}/${p(dd)}/${y}`}
 function norm(s){return String(s||'').replace(/([a-z])([A-Z])/g,'$1 $2').replace(/[_\-.\[\]#0-9]+/g,' ')}
 function matchKey(label){const l=norm(label).toLowerCase();if(!l.trim())return null;
-  for(const c of custom){const ws=(c.words||'').split(',').map(s=>s.trim().toLowerCase()).filter(Boolean);if(ws.some(w=>l.includes(w)))return 'c:'+c.id}
+  for(const c of custom){const ws=(c.words||c.label||'').split(',').map(s=>s.trim().toLowerCase()).filter(Boolean);if(ws.some(w=>l.includes(w)))return 'c:'+c.id}
   for(const [k,re] of RULES){if(!re.test(l))continue;if(k==='sig'&&/name/.test(l))continue;return k}return null}
 function val(k){if(!k)return '';if(k==='date')return fmtDate(new Date());if(k.startsWith('c:')){const c=custom.find(c=>'c:'+c.id===k);return c?c.value||'':''}
   if(k==='cityline'){const z=[profile.state,profile.zip].filter(Boolean).join(' ');return [profile.city,z].filter(Boolean).join(', ')}
@@ -307,12 +311,12 @@ $$('.tabs button').forEach(b=>b.onclick=()=>showView(b.dataset.v));
 
 /* ---------- 내 정보 ---------- */
 function renderProfile(){$('#profForm').innerHTML=DEF.map(([k,l,ph])=>`<label class="f">${esc(l)}<input data-k="${k}" value="${esc(profile[k]||'')}" placeholder="${esc(ph)}" autocomplete="off"></label>`).join('');
-  $('#custList').innerHTML=custom.map(c=>`<div class="cust" data-id="${esc(c.id)}"><input data-c="label" value="${esc(c.label)}" placeholder="항목 이름"><input data-c="value" value="${esc(c.value)}" placeholder="넣을 값"><input data-c="words" value="${esc(c.words)}" placeholder="찾을 단어 (쉼표)"><button class="del" data-cdel>삭제</button></div>`).join('')||'<p class="hint">아직 없어요.</p>';
+  $('#custList').innerHTML=custom.map((c,i)=>`<div class="cust" data-id="${esc(c.id)}"><div class="custh"><b>${esc(c.label)||'새 항목'}</b><button class="del" data-cdel>삭제</button></div><div class="grid3"><label class="f">항목 이름<input data-c="label" value="${esc(c.label)}" placeholder="예: Tax ID" autocomplete="off"></label><label class="f">넣을 값<input data-c="value" value="${esc(c.value)}" placeholder="예: 12-3456789" autocomplete="off"></label><label class="f">서류에서 찾을 단어<input data-c="words" value="${esc(c.words)}" placeholder="예: tax id, ein" autocomplete="off"></label></div></div>`).join('')||'<p class="hint">아직 없어요.</p>';
   $('#dateFmt').value=set.datefmt;$('#autoSet').value=String(set.auto?1:0);$('#flatSet').value=String(set.flatten?1:0);$('#ocrSet').value=String(set.ocr===0?0:1)}
 $('#profForm').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;profile[k]=e.target.value;LS.set('ps_profile',profile)});
-$('#custList').addEventListener('input',e=>{const row=e.target.closest('.cust');if(!row)return;const c=custom.find(c=>c.id===row.dataset.id);c[e.target.dataset.c]=e.target.value;LS.set('ps_custom',custom)});
+$('#custList').addEventListener('input',e=>{const row=e.target.closest('.cust');if(!row)return;const c=custom.find(c=>c.id===row.dataset.id);c[e.target.dataset.c]=e.target.value;LS.set('ps_custom',custom);if(e.target.dataset.c==='label')row.querySelector('.custh b').textContent=c.label||'새 항목'});
 $('#custList').addEventListener('click',e=>{if(!e.target.hasAttribute('data-cdel'))return;const id=e.target.closest('.cust').dataset.id;custom=custom.filter(c=>c.id!==id);LS.set('ps_custom',custom);renderProfile()});
-$('#addCust').onclick=()=>{custom.push({id:uid(),label:'',value:'',words:''});LS.set('ps_custom',custom);renderProfile()};
+$('#addCust').onclick=()=>{custom.push({id:uid(),label:'',value:'',words:''});LS.set('ps_custom',custom);renderProfile();const l=[...$$('#custList .cust')].pop();if(l){l.scrollIntoView({block:'center',behavior:'smooth'});l.querySelector('input').focus({preventScroll:true})}};
 $('#dateFmt').onchange=e=>{set.datefmt=e.target.value;LS.set('ps_set',set)};
 $('#autoSet').onchange=e=>{set.auto=+e.target.value;LS.set('ps_set',set)};
 $('#ocrSet').onchange=e=>{set.ocr=+e.target.value;LS.set('ps_set',set)};
