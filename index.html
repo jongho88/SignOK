@@ -225,7 +225,7 @@ input,select,textarea{font-size:16px;font-family:inherit;color:var(--ink);backgr
               <text x="124" y="139" clip-path="url(#cpPhone)">555-123-4567</text>
               <text x="116" y="167" clip-path="url(#cpDate)">11/29/2026</text>
             </g>
-            <path d="M140 230c8-22 14-24 12-6s-4 14 6-2 12-14 10 2 8 6 16-6 10-4 12 2 10 2 18-4" fill="none" stroke="#1f4fd1" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="160" stroke-dashoffset="160"><animate attributeName="stroke-dashoffset" dur="7s" repeatCount="indefinite" values="160;160;0;0" keyTimes="0.000;0.457;0.643;1.000" calcMode="spline" keySplines="0 0 1 1;0.45 0.05 0.55 0.95;0 0 1 1"/></path>
+            <path d="M140 230c8-22 14-24 12-6s-4 14 6-2 12-14 10 2 8 6 16-6 10-4 12 2 10 2 18-4" fill="none" stroke="#1f4fd1" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="175" stroke-dashoffset="175"><animate attributeName="stroke-dashoffset" dur="7s" repeatCount="indefinite" values="175;175;0;0" keyTimes="0.000;0.457;0.643;1.000" calcMode="spline" keySplines="0 0 1 1;0.45 0.05 0.55 0.95;0 0 1 1"/></path>
             <g transform="translate(262 250)">
               <g opacity="0">
                 <animate attributeName="opacity" dur="7s" repeatCount="indefinite" values="0;0;1;1" keyTimes="0.000;0.671;0.700;1.000"/>
@@ -346,7 +346,7 @@ const KLABEL={date:'오늘 날짜',sig:'서명',ini:'이니셜'};DEF.forEach(d=>
 const RULES=[['ini',/initial|이니셜/i],['dob',/birth|\bdob\b|생년월일/i],['date',/\bdate\b|날짜|일자|작성일/i],['sig',/\bsign|서명|싸인/i],['email',/e-?mail|이메일/i],['fax',/\bfax\b|팩스/i],['phone',/phone|\btel\b|mobile|\bcell|전화|연락처/i],['company',/company|business|organi[sz]ation|employer|\bfirm\b|회사|상호|업체/i],['zip',/\bzip|postal|우편/i],['city',/\bcity\b|도시/i],['state',/\bstate\b/i],['title',/\btitle\b|position|직함|직위/i],['address',/address|street|주소/i],['first',/first\s*name|given\s*name/i],['last',/last\s*name|surname|family\s*name/i],['name',/name|성명|이름/i]];
 
 let profile=LS.get('ps_profile',{}), custom=LS.get('ps_custom',[]), sigs=LS.get('ps_sigs',{}), set=LS.get('ps_set',{datefmt:'us',auto:1,flatten:0});
-const APP_VERSION='v1.6.4';
+const APP_VERSION='v1.6.5';
 let doc=null, items=[], sel=null, mode='select', prevItems=null;
 
 function toast(msg,actLabel,act,mid){const t=$('#toast');t.classList.toggle('mid',!!mid);t.innerHTML='<span></span>';t.firstChild.textContent=msg;if(actLabel){const b=document.createElement('button');b.textContent=actLabel;b.onclick=()=>{t.hidden=true;act()};t.appendChild(b)}t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,actLabel?6000:2800)}
