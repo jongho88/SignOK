@@ -60,7 +60,7 @@ main{max-width:980px;margin:0 auto;padding:18px max(3vw,12px) 160px}
 .it.field .hd{display:none!important}
 .empty-state{background:var(--bg);border-radius:18px;padding:clamp(22px,4vw,44px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center}
 .empty-state h1{font-size:clamp(30px,5vw,44px);line-height:1.1;margin:0 0 12px;text-wrap:balance}
-.empty-state p{color:var(--mute);margin:0 0 18px;max-width:34em}
+.empty-state p{color:var(--mute);margin:0 0 18px;max-width:34em;font-size:14px;line-height:1.6}
 .drop{border:2px dashed var(--line);border-radius:16px;padding:10px;transition:.15s}
 .drop.over{border-color:var(--pen);background:var(--penbg)}
 .drop svg{width:100%;height:auto;display:block}
@@ -161,7 +161,7 @@ input,select,textarea{font-size:16px;font-family:inherit;color:var(--ink);backgr
   <section class="view" id="v-doc">
     <div id="emptyDoc" class="empty-state">
       <div>
-        <h1>서류를 열면 서명과 내 정보가 알아서 들어가요</h1>
+        <h1>서류를 열면 서명과<br>내 정보가 알아서 입력됩니다.</h1>
         <p>PDF의 입력 칸이나 "Name, Date, Signature" 같은 글자를 찾아서 미리 저장한 정보와 서명을 넣어 줍니다. 종이 서류는 사진으로 찍으면 PDF로 바꾸고, 사진 속 글자도 읽어서 채워 드려요.</p>
         <div class="row"><button class="pri" id="openBtn">파일 열기</button><button id="camBtn">사진 찍기</button></div>
         <p class="hint" style="margin:8px 0 0">PDF, 사진(JPG·PNG·HEIC), 텍스트 파일을 열 수 있어요.</p>
@@ -276,7 +276,7 @@ const KLABEL={date:'오늘 날짜',sig:'서명',ini:'이니셜'};DEF.forEach(d=>
 const RULES=[['ini',/initial|이니셜/i],['dob',/birth|\bdob\b|생년월일/i],['date',/\bdate\b|날짜|일자|작성일/i],['sig',/\bsign|서명|싸인/i],['email',/e-?mail|이메일/i],['fax',/\bfax\b|팩스/i],['phone',/phone|\btel\b|mobile|\bcell|전화|연락처/i],['company',/company|business|organi[sz]ation|employer|\bfirm\b|회사|상호|업체/i],['zip',/\bzip|postal|우편/i],['city',/\bcity\b|도시/i],['state',/\bstate\b/i],['title',/\btitle\b|position|직함|직위/i],['address',/address|street|주소/i],['first',/first\s*name|given\s*name/i],['last',/last\s*name|surname|family\s*name/i],['name',/name|성명|이름/i]];
 
 let profile=LS.get('ps_profile',{}), custom=LS.get('ps_custom',[]), sigs=LS.get('ps_sigs',{}), set=LS.get('ps_set',{datefmt:'us',auto:1,flatten:0});
-const APP_VERSION='v1.3.14';
+const APP_VERSION='v1.3.15';
 let doc=null, items=[], sel=null, mode='select', prevItems=null;
 
 function toast(msg,actLabel,act){const t=$('#toast');t.innerHTML='<span></span>';t.firstChild.textContent=msg;if(actLabel){const b=document.createElement('button');b.textContent=actLabel;b.onclick=()=>{t.hidden=true;act()};t.appendChild(b)}t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,actLabel?6000:2800)}
@@ -575,7 +575,7 @@ document.addEventListener('keydown',e=>{if(!sel||/INPUT|TEXTAREA|SELECT/.test(do
 function showDoc(on){$('#emptyDoc').hidden=on;$('#docArea').hidden=!on;$('#tools').hidden=!on}
 $('#closeBtn').onclick=()=>{if(!doc)return;const saved={doc,items};doc=null;items=[];sel=null;mode='select';$$('.mode').forEach(b=>b.classList.toggle('on',b.dataset.m==='select'));$('#pages').classList.remove('placing');
   $('#pages').innerHTML='';$('#sheet').hidden=true;$('#tplBanner').hidden=true;$('#status').textContent='';showDoc(false);renderChecklist();
-  toast('서류를 취소했어요. 저장하지 않은 내용은 버려져요','다시 열기',async()=>{doc=saved.doc;items=saved.items;showDoc(true);await renderPages();setStatus()})};
+  toast('서류를 취소했어요','다시 열기',async()=>{doc=saved.doc;items=saved.items;showDoc(true);await renderPages();setStatus()})};
 $('#ver').textContent=APP_VERSION;$('#ver2').textContent=APP_VERSION;
 renderProfile();renderSigs();renderChecklist();
 }
