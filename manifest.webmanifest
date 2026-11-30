@@ -1,6 +1,6 @@
 {
-  "name": "EasySign",
-  "short_name": "EasySign",
+  "name": "SignOK",
+  "short_name": "SignOK",
   "description": "PDF 서명과 내 정보를 자동으로 넣어 주는 앱",
   "start_url": "./",
   "scope": "./",
