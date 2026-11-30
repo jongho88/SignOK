@@ -78,6 +78,13 @@ main{max-width:980px;margin:0 auto;padding:18px max(3vw,12px) 160px}
 .check a{color:var(--pen);cursor:pointer}
 .card{background:var(--bg);border-radius:16px;padding:clamp(18px,3vw,30px);margin-bottom:16px}
 .card h2{font-size:22px;margin:0 0 4px}
+.fold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:36px}
+.fold>summary::-webkit-details-marker{display:none}
+.fold>summary h2{margin:0}
+.fold>summary::after{content:'';width:10px;height:10px;border-right:2.5px solid var(--mute);border-bottom:2.5px solid var(--mute);transform:rotate(45deg);margin:-4px 6px 0 0;transition:transform .2s}
+.fold[open]>summary::after{transform:rotate(-135deg);margin-top:6px}
+.fold[open]>summary{margin-bottom:8px}
+.fold:not([open]){padding-block:14px}
 .card .sub{color:var(--mute);font-size:14px;margin:0 0 18px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px 16px}
 label.f{display:grid;gap:4px;font-size:14px;color:var(--mute)}
@@ -215,19 +222,19 @@ input,select,textarea{font-size:16px;font-family:inherit;color:var(--ink);backgr
   </section>
 
   <section class="view" id="v-info" hidden>
-    <div class="card">
-      <h2>내 정보</h2>
+    <details class="card fold" data-fold="info" open>
+      <summary><h2>내 정보</h2></summary>
       <p class="sub">저장된 내용으로 빈칸을 찾아 자동으로 들어갑니다.<br>영어로 입력하세요.</p>
       <div class="grid" id="profForm"></div>
-    </div>
-    <div class="card">
-      <h2>직접 추가한 항목</h2>
+    </details>
+    <details class="card fold" data-fold="custom" open>
+      <summary><h2>직접 추가한 항목</h2></summary>
       <p class="sub">서류에 따로 넣어야 하는 정보를 추가하세요. "서류에서 찾을 단어"를 비워 두면 항목 이름으로 찾아요.</p>
       <div id="custList"></div>
       <button id="addCust">+ 항목 추가</button>
-    </div>
-    <div class="card">
-      <h2>설정</h2>
+    </details>
+    <details class="card fold" data-fold="settings" open>
+      <summary><h2>설정</h2></summary>
       <div class="grid">
         <p class="hint" style="grid-column:1/-1;margin:0">EasySign <span id="ver2"></span> · 서명과 정보는 이 기기에만 저장돼요</p>
         <label class="f">날짜 형식<select id="dateFmt"><option value="us">11/29/2026 (미국식)</option><option value="iso">2026-11-29</option><option value="kr">2026년 11월 29일</option><option value="long">November 29, 2026</option></select></label>
@@ -235,7 +242,7 @@ input,select,textarea{font-size:16px;font-family:inherit;color:var(--ink);backgr
         <label class="f">사진 서류 글자 읽기 (OCR)<select id="ocrSet"><option value="1">켜기 — 사진에서도 칸을 찾아 채움</option><option value="0">끄기</option></select></label>
         <label class="f">저장할 때 입력 칸<select id="flatSet"><option value="0">나중에 고칠 수 있게 두기</option><option value="1">고정하기 (수정 불가)</option></select></label>
       </div>
-    </div>
+    </details>
   </section>
 
   <section class="view" id="v-sign" hidden>
@@ -305,7 +312,7 @@ const KLABEL={date:'오늘 날짜',sig:'서명',ini:'이니셜'};DEF.forEach(d=>
 const RULES=[['ini',/initial|이니셜/i],['dob',/birth|\bdob\b|생년월일/i],['date',/\bdate\b|날짜|일자|작성일/i],['sig',/\bsign|서명|싸인/i],['email',/e-?mail|이메일/i],['fax',/\bfax\b|팩스/i],['phone',/phone|\btel\b|mobile|\bcell|전화|연락처/i],['company',/company|business|organi[sz]ation|employer|\bfirm\b|회사|상호|업체/i],['zip',/\bzip|postal|우편/i],['city',/\bcity\b|도시/i],['state',/\bstate\b/i],['title',/\btitle\b|position|직함|직위/i],['address',/address|street|주소/i],['first',/first\s*name|given\s*name/i],['last',/last\s*name|surname|family\s*name/i],['name',/name|성명|이름/i]];
 
 let profile=LS.get('ps_profile',{}), custom=LS.get('ps_custom',[]), sigs=LS.get('ps_sigs',{}), set=LS.get('ps_set',{datefmt:'us',auto:1,flatten:0});
-const APP_VERSION='v1.5.4';
+const APP_VERSION='v1.5.5';
 let doc=null, items=[], sel=null, mode='select', prevItems=null;
 
 function toast(msg,actLabel,act){const t=$('#toast');t.innerHTML='<span></span>';t.firstChild.textContent=msg;if(actLabel){const b=document.createElement('button');b.textContent=actLabel;b.onclick=()=>{t.hidden=true;act()};t.appendChild(b)}t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,actLabel?6000:2800)}
@@ -632,6 +639,7 @@ $('#closeBtn').onclick=()=>{if(!doc)return;const saved={doc,items};doc=null;item
   $('#pages').innerHTML='';$('#sheet').hidden=true;$('#tplBanner').hidden=true;$('#status').textContent='';showDoc(false);renderChecklist();
   toast('서류를 취소했어요','다시 열기',async()=>{doc=saved.doc;items=saved.items;showDoc(true);await renderPages();setStatus()})};
 $('#ver').textContent=APP_VERSION;$('#ver2').textContent=APP_VERSION;
+{const fs=LS.get('ps_fold',{});$$('.fold').forEach(d=>{if(fs[d.dataset.fold]===0)d.open=false;d.addEventListener('toggle',()=>{const f=LS.get('ps_fold',{});f[d.dataset.fold]=d.open?1:0;LS.set('ps_fold',f)})})}
 renderProfile();renderSigs();renderChecklist();
 }
 </script>
