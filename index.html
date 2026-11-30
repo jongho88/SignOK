@@ -28,7 +28,7 @@ header{background:var(--bg);border-bottom:1px solid var(--line);position:sticky;
 .lang{min-height:34px;min-width:38px;justify-content:center;padding:2px 6px;font-size:13px;font-weight:700;border-radius:9px;flex:none}
 .wmw{display:flex;align-items:baseline;gap:6px}
 .wm{font-size:25px;letter-spacing:-.01em}.wm1{color:var(--ink)}.wm2{color:var(--pen)}
-@media(max-width:600px){.top{gap:6px;padding:8px 10px;flex-wrap:nowrap}.wmw{display:flex;flex-direction:column-reverse;line-height:1}.wmw .ver{margin:0 0 2px 1px;font-size:10px;align-self:flex-start}.lang{min-height:32px;min-width:34px;padding:2px 4px;font-size:13px}.flag{width:26px;height:17px}.logo{gap:6px}.logo svg{width:25px;height:25px}.wm{font-size:21px}.ver{font-size:10.5px}.tabs{padding:3px}.tabs button{padding:6px 8px;min-height:36px;font-size:14px}}
+@media(max-width:600px){.top{gap:6px;padding:8px 10px;flex-wrap:nowrap}.wmw{display:block;position:relative;line-height:1}.wmw .ver{position:absolute;left:1px;bottom:100%;margin:0 0 1px;font-size:10px;line-height:1;white-space:nowrap}.lang{min-height:32px;min-width:34px;padding:2px 4px;font-size:13px}.flag{width:26px;height:17px}.logo{gap:6px}.logo svg{width:25px;height:25px}.wm{font-size:21px}.ver{font-size:10.5px}.tabs{padding:3px}.tabs button{padding:6px 8px;min-height:36px;font-size:14px}}
 .tabs{display:flex;gap:4px;background:light-dark(#dbe5fb,#1c2747);border-radius:12px;padding:4px}
 .tabs button{border:0;background:none;color:light-dark(#3d5a9e,#9db4f0);font-weight:600;font-size:15px;font-family:inherit;padding:8px 14px;border-radius:9px;min-height:40px;cursor:pointer}
 .tabs button.on{background:var(--bg);color:var(--pen);box-shadow:0 1px 3px #0002}
@@ -354,7 +354,7 @@ const KLABEL={date:'오늘 날짜',sig:'서명',ini:'이니셜'};DEF.forEach(d=>
 const RULES=[['ini',/initial|이니셜/i],['dob',/birth|\bdob\b|생년월일/i],['date',/\bdate\b|날짜|일자|작성일/i],['sig',/\bsign|서명|싸인/i],['email',/e-?mail|이메일/i],['fax',/\bfax\b|팩스/i],['phone',/phone|\btel\b|mobile|\bcell|전화|연락처/i],['company',/company|business|organi[sz]ation|employer|\bfirm\b|회사|상호|업체/i],['zip',/\bzip|postal|우편/i],['city',/\bcity\b|도시/i],['state',/\bstate\b/i],['title',/\btitle\b|position|직함|직위/i],['address',/address|street|주소/i],['first',/first\s*name|given\s*name/i],['last',/last\s*name|surname|family\s*name/i],['name',/name|성명|이름/i]];
 
 let profile=LS.get('ps_profile',{}), custom=LS.get('ps_custom',[]), sigs=LS.get('ps_sigs',{}), set=LS.get('ps_set',{datefmt:'us',auto:1,flatten:0});
-const APP_VERSION='v1.6.13';
+const APP_VERSION='v1.6.14';
 let doc=null, items=[], sel=null, mode='select', prevItems=null;
 
 function toast(msg,actLabel,act,mid){const t=$('#toast');t.classList.toggle('mid',!!mid);t.innerHTML='<span></span>';t.firstChild.textContent=msg;if(actLabel){const b=document.createElement('button');b.textContent=actLabel;b.onclick=()=>{t.hidden=true;act()};t.appendChild(b)}t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,actLabel?6000:2800)}
