@@ -36,11 +36,14 @@ header{background:var(--bg);border-bottom:1px solid var(--line);position:sticky;
 .tools button{min-height:40px;padding:6px 11px;font-size:14px}
 .tl{font-size:13px;color:var(--mute);margin-right:2px}
 .cbx{width:20px;height:20px;display:block}
+.modes{background:var(--penbg);border-radius:12px;padding:4px;gap:4px}
+.modes .mode{background:transparent;border-color:transparent;color:var(--pen);font-weight:500}
+.modes .mode.on{background:var(--bg);border-color:var(--pen);box-shadow:0 1px 3px #0002;font-weight:700}
 @media(max-width:600px){.tools{padding:6px 8px;gap:5px}.trow{display:grid;gap:4px}.trow:first-child{grid-template-columns:repeat(5,minmax(0,1fr))}.modes{grid-template-columns:repeat(6,minmax(0,1fr))}.modes .tl,.trow .grow,.lg{display:none}.tools button{min-height:38px;padding:4px 2px;font-size:13px;justify-content:center;white-space:nowrap}}
 button,.btn{font-family:inherit;font-size:15px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:8px 13px;min-height:44px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
 .pri{background:var(--pen);border-color:var(--pen);color:#fff;font-weight:600}
-.mode.on{background:var(--penbg);border-color:var(--pen);color:var(--pen);font-weight:600}
+.mode.on{color:var(--pen)}
 .sep{width:1px;height:28px;background:var(--line);flex:none}
 .grow{flex:1}
 main{max-width:980px;margin:0 auto;padding:18px max(3vw,12px) 160px}
@@ -163,7 +166,7 @@ input,select,textarea{font-size:16px;font-family:inherit;color:var(--ink);backgr
       <button class="pri" id="saveBtn">저장</button>
     </div>
     <div class="trow modes">
-      <button class="mode on" data-m="select">선택</button>
+      <button class="mode on" data-m="select" aria-label="선택·이동" title="선택·이동"><svg class="cbx" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.8v13.4l3.4-3.3 2.3 5 2.3-1-2.3-5h4.7z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg></button>
       <button class="mode" data-m="text">텍스트</button>
       <button class="mode" data-m="sig">서명</button>
       <button class="mode" data-m="ini">이니셜</button>
@@ -302,7 +305,7 @@ const KLABEL={date:'오늘 날짜',sig:'서명',ini:'이니셜'};DEF.forEach(d=>
 const RULES=[['ini',/initial|이니셜/i],['dob',/birth|\bdob\b|생년월일/i],['date',/\bdate\b|날짜|일자|작성일/i],['sig',/\bsign|서명|싸인/i],['email',/e-?mail|이메일/i],['fax',/\bfax\b|팩스/i],['phone',/phone|\btel\b|mobile|\bcell|전화|연락처/i],['company',/company|business|organi[sz]ation|employer|\bfirm\b|회사|상호|업체/i],['zip',/\bzip|postal|우편/i],['city',/\bcity\b|도시/i],['state',/\bstate\b/i],['title',/\btitle\b|position|직함|직위/i],['address',/address|street|주소/i],['first',/first\s*name|given\s*name/i],['last',/last\s*name|surname|family\s*name/i],['name',/name|성명|이름/i]];
 
 let profile=LS.get('ps_profile',{}), custom=LS.get('ps_custom',[]), sigs=LS.get('ps_sigs',{}), set=LS.get('ps_set',{datefmt:'us',auto:1,flatten:0});
-const APP_VERSION='v1.5.3';
+const APP_VERSION='v1.5.4';
 let doc=null, items=[], sel=null, mode='select', prevItems=null;
 
 function toast(msg,actLabel,act){const t=$('#toast');t.innerHTML='<span></span>';t.firstChild.textContent=msg;if(actLabel){const b=document.createElement('button');b.textContent=actLabel;b.onclick=()=>{t.hidden=true;act()};t.appendChild(b)}t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,actLabel?6000:2800)}
