@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-title" content="EasySign">
 <title>EasySign</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&family=Nanum+Pen+Script&family=Caveat:wght@600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: 조용하고 믿음직한 사무용 도구 — 서류 위에 펜으로 쓰는 느낌
    IDEA: 클립보드에 끼운 서류 + 파란 잉크 펜
@@ -67,8 +67,9 @@ main{max-width:980px;margin:0 auto;padding:18px max(3vw,12px) 160px}
 .it.on .hd{display:block}
 .it.field .hd{display:none!important}
 .empty-state{background:var(--bg);border-radius:18px;padding:clamp(22px,4vw,44px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center}
-.empty-state h1{font-size:clamp(34px,6.5vw,58px);line-height:1.12;letter-spacing:-.01em;margin:0 0 12px;word-break:keep-all}
+.empty-state h1{font-family:'Nanum Pen Script','Caveat',cursive;font-weight:400;color:var(--ink);font-size:clamp(50px,9vw,78px);line-height:1;letter-spacing:0;margin:0 0 12px;word-break:keep-all}
 .empty-state{word-break:keep-all}
+html[lang=en] .empty-state h1{font-family:'Caveat','Nanum Pen Script',cursive;font-weight:600;font-size:clamp(46px,8vw,70px);line-height:1.05}
 .empty-state p{color:var(--mute);margin:0 0 18px;max-width:34em;font-size:14px;line-height:1.6}
 .drop{border:2px dashed var(--line);border-radius:16px;padding:10px;transition:.15s;cursor:pointer}
 .drop.over{border-color:var(--pen);background:var(--penbg)}
@@ -204,11 +205,6 @@ input,select,textarea{font-size:16px;font-family:inherit;color:var(--ink);backgr
       </div>
       <div class="drop" id="drop">
         <svg id="heroSvg" viewBox="0 0 320 300" role="img" data-tal="al_illus" aria-label="서명이 들어간 서류">
-          <defs>
-            <clipPath id="cpName"><rect x="120" y="99" height="16" width="0"><animate attributeName="width" dur="7s" fill="freeze" values="0;0;72;72" keyTimes="0.000;0.129;0.200;1.000"/></rect></clipPath>
-            <clipPath id="cpPhone"><rect x="122" y="127" height="16" width="0"><animate attributeName="width" dur="7s" fill="freeze" values="0;0;92;92" keyTimes="0.000;0.229;0.314;1.000"/></rect></clipPath>
-            <clipPath id="cpDate"><rect x="114" y="155" height="16" width="0"><animate attributeName="width" dur="7s" fill="freeze" values="0;0;76;76" keyTimes="0.000;0.343;0.414;1.000"/></rect></clipPath>
-          </defs>
           <g>
             <animate attributeName="opacity" dur="7s" fill="freeze" values="0;1;1" keyTimes="0.000;0.029;1.000"/>
             <animateTransform attributeName="transform" type="translate" dur="7s" fill="freeze" values="230 -210;0 0;0 0" keyTimes="0.000;0.121;1.000" calcMode="spline" keySplines="0.15 0.85 0.3 1;0 0 1 1"/>
@@ -218,24 +214,26 @@ input,select,textarea{font-size:16px;font-family:inherit;color:var(--ink);backgr
             <rect x="62" y="22" width="200" height="6" rx="3" fill="#1f4fd1"/>
             <g fill="#c6cdd9"><rect x="82" y="48" width="110" height="8" rx="4"/><rect x="82" y="66" width="150" height="6" rx="3"/><rect x="82" y="78" width="138" height="6" rx="3"/></g>
             <g fill="#1f4fd1">
-              <rect x="118" y="100" width="70" height="15" rx="2" opacity="0"><animate attributeName="opacity" dur="7s" fill="freeze" values="0;0;.22;.08;.08" keyTimes="0.000;0.121;0.143;0.257;1.000"/></rect>
-              <rect x="120" y="128" width="88" height="15" rx="2" opacity="0"><animate attributeName="opacity" dur="7s" fill="freeze" values="0;0;.22;.08;.08" keyTimes="0.000;0.221;0.243;0.357;1.000"/></rect>
-              <rect x="112" y="156" width="72" height="15" rx="2" opacity="0"><animate attributeName="opacity" dur="7s" fill="freeze" values="0;0;.22;.08;.08" keyTimes="0.000;0.336;0.357;0.471;1.000"/></rect>
+              <rect x="118" y="100" width="70" height="15" rx="2" opacity="0"><animate attributeName="opacity" dur="7s" fill="freeze" values="0;0;.28;.08;.08" keyTimes="0.000;0.143;0.151;0.229;1.000"/></rect>
+              <rect x="120" y="128" width="88" height="15" rx="2" opacity="0"><animate attributeName="opacity" dur="7s" fill="freeze" values="0;0;.28;.08;.08" keyTimes="0.000;0.186;0.194;0.271;1.000"/></rect>
+              <rect x="112" y="156" width="72" height="15" rx="2" opacity="0"><animate attributeName="opacity" dur="7s" fill="freeze" values="0;0;.28;.08;.08" keyTimes="0.000;0.229;0.237;0.314;1.000"/></rect>
+              <rect x="134" y="200" width="104" height="34" rx="3" opacity="0"><animate attributeName="opacity" dur="7s" fill="freeze" values="0;0;.28;.08;.08" keyTimes="0.000;0.293;0.301;0.379;1.000"/></rect>
             </g>
             <g font-family="Helvetica,Arial" font-size="10" fill="#5d6677">
               <text x="82" y="112">Name:</text><text x="82" y="140">Phone:</text><text x="82" y="168">Date:</text><text x="82" y="232">Signature:</text>
             </g>
             <g stroke="#c6cdd9"><path d="M118 114h120M120 142h118M112 170h126M136 236h102"/></g>
             <g font-family="Helvetica,Arial" font-size="11" fill="#151b27">
-              <text x="122" y="111" clip-path="url(#cpName)">Jane Kim</text>
-              <text x="124" y="139" clip-path="url(#cpPhone)">555-123-4567</text>
-              <text x="116" y="167" clip-path="url(#cpDate)">11/29/2026</text>
+              <text x="122" y="111" opacity="0">Jane Kim<animate attributeName="opacity" dur="7s" fill="freeze" values="0;0;1;1" keyTimes="0.000;0.143;0.154;1.000"/></text>
+              <text x="124" y="139" opacity="0">555-123-4567<animate attributeName="opacity" dur="7s" fill="freeze" values="0;0;1;1" keyTimes="0.000;0.186;0.197;1.000"/></text>
+              <text x="116" y="167" opacity="0">11/29/2026<animate attributeName="opacity" dur="7s" fill="freeze" values="0;0;1;1" keyTimes="0.000;0.229;0.240;1.000"/></text>
             </g>
-            <path d="M140 230c8-22 14-24 12-6s-4 14 6-2 12-14 10 2 8 6 16-6 10-4 12 2 10 2 18-4" fill="none" stroke="#1f4fd1" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="175" stroke-dashoffset="175"><animate attributeName="stroke-dashoffset" dur="7s" fill="freeze" values="175;175;0;0" keyTimes="0.000;0.457;0.643;1.000" calcMode="spline" keySplines="0 0 1 1;0.45 0.05 0.55 0.95;0 0 1 1"/></path>
+            <g transform="translate(190 218)"><g opacity="0"><animate attributeName="opacity" dur="7s" fill="freeze" values="0;0;1;1" keyTimes="0.000;0.293;0.301;1.000"/><animateTransform attributeName="transform" type="scale" dur="7s" fill="freeze" values="1.25;1.25;0.96;1;1" keyTimes="0.000;0.293;0.310;0.324;1.000"/>
+              <path transform="translate(-190 -218)" d="M140 230c8-22 14-24 12-6s-4 14 6-2 12-14 10 2 8 6 16-6 10-4 12 2 10 2 18-4" fill="none" stroke="#1f4fd1" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></g></g>
             <g transform="translate(262 250)">
               <g opacity="0">
-                <animate attributeName="opacity" dur="7s" fill="freeze" values="0;0;1;1" keyTimes="0.000;0.671;0.700;1.000"/>
-                <animateTransform attributeName="transform" type="scale" dur="7s" fill="freeze" values="0.2;0.2;1.18;1;1" keyTimes="0.000;0.671;0.707;0.736;1.000"/>
+                <animate attributeName="opacity" dur="7s" fill="freeze" values="0;0;1;1" keyTimes="0.000;0.357;0.386;1.000"/>
+                <animateTransform attributeName="transform" type="scale" dur="7s" fill="freeze" values="0.2;0.2;1.18;1;1" keyTimes="0.000;0.357;0.393;0.421;1.000"/>
                 <circle r="22" fill="#1f4fd1"/><path d="M-10 0l7 7 13-14" stroke="#fff" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
               </g>
             </g>
@@ -354,7 +352,7 @@ const KLABEL={date:'오늘 날짜',sig:'서명',ini:'이니셜'};DEF.forEach(d=>
 const RULES=[['ini',/initial|이니셜/i],['dob',/birth|\bdob\b|생년월일/i],['date',/\bdate\b|날짜|일자|작성일/i],['sig',/\bsign|서명|싸인/i],['email',/e-?mail|이메일/i],['fax',/\bfax\b|팩스/i],['phone',/phone|\btel\b|mobile|\bcell|전화|연락처/i],['company',/company|business|organi[sz]ation|employer|\bfirm\b|회사|상호|업체/i],['zip',/\bzip|postal|우편/i],['city',/\bcity\b|도시/i],['state',/\bstate\b/i],['title',/\btitle\b|position|직함|직위/i],['address',/address|street|주소/i],['first',/first\s*name|given\s*name/i],['last',/last\s*name|surname|family\s*name/i],['name',/name|성명|이름/i]];
 
 let profile=LS.get('ps_profile',{}), custom=LS.get('ps_custom',[]), sigs=LS.get('ps_sigs',{}), set=LS.get('ps_set',{datefmt:'us',auto:1,flatten:0});
-const APP_VERSION='v1.6.7';
+const APP_VERSION='v1.6.8';
 let doc=null, items=[], sel=null, mode='select', prevItems=null;
 
 function toast(msg,actLabel,act,mid){const t=$('#toast');t.classList.toggle('mid',!!mid);t.innerHTML='<span></span>';t.firstChild.textContent=msg;if(actLabel){const b=document.createElement('button');b.textContent=actLabel;b.onclick=()=>{t.hidden=true;act()};t.appendChild(b)}t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,actLabel?6000:2800)}
@@ -685,8 +683,8 @@ function setLang(l){LANG=l;LS.set('ps_lang',l);applyLang()}
 $('#langBtn').onclick=()=>setLang(LANG==='ko'?'en':'ko');$('#langSel').onchange=e=>setLang(e.target.value);
 window.addEventListener('resize',()=>{clearTimeout(window.__fbt);window.__fbt=setTimeout(fitButtons,150)});
 {const h=$('#heroSvg'),rb=$('#replayBtn');let tm;const showR=ms=>{clearTimeout(tm);rb.classList.remove('show');tm=setTimeout(()=>rb.classList.add('show'),ms)};
- if(h&&matchMedia('(prefers-reduced-motion: reduce)').matches&&h.pauseAnimations){h.pauseAnimations();h.setCurrentTime(6);rb.hidden=true}else showR(5400);
- rb.onclick=e=>{e.stopPropagation();if(h.setCurrentTime){h.setCurrentTime(0);h.unpauseAnimations&&h.unpauseAnimations()}showR(5400)}}
+ if(h&&matchMedia('(prefers-reduced-motion: reduce)').matches&&h.pauseAnimations){h.pauseAnimations();h.setCurrentTime(6);rb.hidden=true}else showR(3300);
+ rb.onclick=e=>{e.stopPropagation();if(h.setCurrentTime){h.setCurrentTime(0);h.unpauseAnimations&&h.unpauseAnimations()}showR(3300)}}
 /* ---------- 서류 닫기 ---------- */
 function showDoc(on){$('#emptyDoc').hidden=on;$('#docArea').hidden=!on;$('#tools').hidden=!on;fitButtons()}
 $('#closeBtn').onclick=()=>{if(!doc)return;const saved={doc,items};doc=null;items=[];sel=null;mode='select';$$('.mode').forEach(b=>b.classList.toggle('on',b.dataset.m==='select'));$('#pages').classList.remove('placing');
