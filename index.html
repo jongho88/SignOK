@@ -234,7 +234,7 @@ input,select,textarea{font-size:16px;font-family:inherit;color:var(--ink);backgr
   <section class="view" id="v-sign" hidden>
     <div class="card">
       <h2>내 서명</h2>
-      <p class="sub">손가락이나 마우스로 그리거나, 흰 종이에 쓴 서명 사진을 올리세요. 흰 배경은 자동으로 지워져요.</p>
+      <p class="sub">손가락이나 마우스로 그리거나,<br>흰 종이에 서명한 후 사진을 찍어 올리세요.</p>
       <div class="sigbox">
         <div><strong>서명 (Signature)</strong><div class="sigprev" id="prev-sig"></div><div class="row"><button class="pri" data-draw="sig">그리기</button><button data-up="sig">사진 올리기</button><button class="del" data-clear="sig">지우기</button></div></div>
         <div><strong>이니셜 (Initials)</strong><div class="sigprev" id="prev-ini"></div><div class="row"><button class="pri" data-draw="ini">그리기</button><button data-up="ini">사진 올리기</button><button class="del" data-clear="ini">지우기</button></div></div>
@@ -288,7 +288,7 @@ const KLABEL={date:'오늘 날짜',sig:'서명',ini:'이니셜'};DEF.forEach(d=>
 const RULES=[['ini',/initial|이니셜/i],['dob',/birth|\bdob\b|생년월일/i],['date',/\bdate\b|날짜|일자|작성일/i],['sig',/\bsign|서명|싸인/i],['email',/e-?mail|이메일/i],['fax',/\bfax\b|팩스/i],['phone',/phone|\btel\b|mobile|\bcell|전화|연락처/i],['company',/company|business|organi[sz]ation|employer|\bfirm\b|회사|상호|업체/i],['zip',/\bzip|postal|우편/i],['city',/\bcity\b|도시/i],['state',/\bstate\b/i],['title',/\btitle\b|position|직함|직위/i],['address',/address|street|주소/i],['first',/first\s*name|given\s*name/i],['last',/last\s*name|surname|family\s*name/i],['name',/name|성명|이름/i]];
 
 let profile=LS.get('ps_profile',{}), custom=LS.get('ps_custom',[]), sigs=LS.get('ps_sigs',{}), set=LS.get('ps_set',{datefmt:'us',auto:1,flatten:0});
-const APP_VERSION='v1.4.3';
+const APP_VERSION='v1.4.4';
 let doc=null, items=[], sel=null, mode='select', prevItems=null;
 
 function toast(msg,actLabel,act){const t=$('#toast');t.innerHTML='<span></span>';t.firstChild.textContent=msg;if(actLabel){const b=document.createElement('button');b.textContent=actLabel;b.onclick=()=>{t.hidden=true;act()};t.appendChild(b)}t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,actLabel?6000:2800)}
