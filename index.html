@@ -155,8 +155,8 @@ input,select,textarea{font-size:16px;font-family:inherit;color:var(--ink);backgr
   </div>
   <div class="tools" id="tools" hidden>
     <div class="trow">
-      <button id="openBtn2">열기</button>
-      <button id="camBtn2">카메라</button>
+      <button id="openBtn2">파일 열기</button>
+      <button id="camBtn2">사진 찍기</button>
       <button id="autoBtn">자동 입력</button>
       <button id="closeBtn" class="del">취소</button>
       <span class="grow"></span>
@@ -302,7 +302,7 @@ const KLABEL={date:'오늘 날짜',sig:'서명',ini:'이니셜'};DEF.forEach(d=>
 const RULES=[['ini',/initial|이니셜/i],['dob',/birth|\bdob\b|생년월일/i],['date',/\bdate\b|날짜|일자|작성일/i],['sig',/\bsign|서명|싸인/i],['email',/e-?mail|이메일/i],['fax',/\bfax\b|팩스/i],['phone',/phone|\btel\b|mobile|\bcell|전화|연락처/i],['company',/company|business|organi[sz]ation|employer|\bfirm\b|회사|상호|업체/i],['zip',/\bzip|postal|우편/i],['city',/\bcity\b|도시/i],['state',/\bstate\b/i],['title',/\btitle\b|position|직함|직위/i],['address',/address|street|주소/i],['first',/first\s*name|given\s*name/i],['last',/last\s*name|surname|family\s*name/i],['name',/name|성명|이름/i]];
 
 let profile=LS.get('ps_profile',{}), custom=LS.get('ps_custom',[]), sigs=LS.get('ps_sigs',{}), set=LS.get('ps_set',{datefmt:'us',auto:1,flatten:0});
-const APP_VERSION='v1.5.2';
+const APP_VERSION='v1.5.3';
 let doc=null, items=[], sel=null, mode='select', prevItems=null;
 
 function toast(msg,actLabel,act){const t=$('#toast');t.innerHTML='<span></span>';t.firstChild.textContent=msg;if(actLabel){const b=document.createElement('button');b.textContent=actLabel;b.onclick=()=>{t.hidden=true;act()};t.appendChild(b)}t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,actLabel?6000:2800)}
@@ -499,8 +499,8 @@ async function detect(fieldsOnly){
 function setStatus(){const s=doc.stat||{};let m=doc.pages.length+'쪽 · ';
   if(s.nField)m+=`입력 칸 ${s.nField}개 중 ${s.nFilled}개를 채웠어요. 노란 칸은 비어 있는 칸 — 눌러서 적으면 돼요.`;
   else if(s.nFlat)m+=(doc.usedOcr?'사진 속 글자를 읽어서 ':'글자를 읽어서 ')+`${s.nFlat}곳을 채웠어요. 위치가 어긋나면 끌어서 옮기세요.`;
-  else if(doc.converted||doc.usedOcr)m+='PDF로 바꿨지만 이름·날짜·서명 같은 칸 글자를 찾지 못했어요. 위 도구에서 서명·글자를 고른 뒤 넣을 곳을 누르세요. 그냥 저장해도 돼요.';
-  else m+='자동으로 넣을 자리를 못 찾았어요. 위 도구에서 서명·글자를 고른 뒤 넣을 곳을 누르세요.';
+  else if(doc.converted||doc.usedOcr)m+='PDF로 바꿨지만 이름·날짜·서명 같은 칸 글자를 찾지 못했어요. 위 도구에서 입력할 내용을 선택한 후 원하는 위치를 선택하세요.';
+  else m+='자동으로 넣을 자리를 못 찾았어요. 위 도구에서 입력할 내용을 선택한 후 원하는 위치를 선택하세요.';
   if(!sigs.sig&&items.some(i=>i.type==='sig'))m+=' (서명이 아직 저장되지 않았어요 — 서명 탭에서 만들어 주세요)';$('#status').textContent=m}
 $('#autoBtn').onclick=async()=>{prevItems=JSON.parse(JSON.stringify(items));await detect();toast('다시 채웠어요','되돌리기',()=>{items=prevItems;drawItems()})};
 $('#tplYes').onclick=()=>{const t=LS.get(tplKey(),[]);prevItems=items;items=t.map(o=>{const it={...o,id:uid()};if(it.key&&(it.type==='text'||it.type==='field')&&it.key!=='custom')it.text=val(it.key)||it.text;if(it.type==='date')it.text=fmtDate(new Date());return it});$('#tplBanner').hidden=true;drawItems();toast('전과 같은 위치로 채웠어요','되돌리기',()=>{items=prevItems;drawItems()})};
