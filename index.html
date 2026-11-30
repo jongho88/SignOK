@@ -24,8 +24,9 @@ header{background:var(--bg);border-bottom:1px solid var(--line);position:sticky;
 .top{display:flex;align-items:center;gap:12px;padding:10px max(3vw,12px);flex-wrap:wrap}
 .logo{font-weight:700;font-size:19px;display:flex;align-items:center;gap:8px;margin-right:auto}
 .logo svg{width:30px;height:30px}
+.lang{min-height:34px;padding:2px 10px;font-size:13px;font-weight:700;border-radius:9px;flex:none}
 .wm{font-size:25px;letter-spacing:-.01em}.wm1{color:var(--ink)}.wm2{color:var(--pen)}
-@media(max-width:600px){.top{gap:6px;padding:8px 10px;flex-wrap:nowrap}.logo{gap:6px}.logo svg{width:25px;height:25px}.wm{font-size:21px}.ver{font-size:10.5px}.tabs{padding:3px}.tabs button{padding:6px 8px;min-height:36px;font-size:14px}}
+@media(max-width:600px){.top{gap:6px;padding:8px 10px;flex-wrap:nowrap}.top .ver{display:none}.lang{min-height:32px;padding:2px 7px;font-size:12px}.logo{gap:6px}.logo svg{width:25px;height:25px}.wm{font-size:21px}.ver{font-size:10.5px}.tabs{padding:3px}.tabs button{padding:6px 8px;min-height:36px;font-size:14px}}
 .tabs{display:flex;gap:4px;background:var(--card);border-radius:12px;padding:4px}
 .tabs button{border:0;background:none;color:var(--mute);font-weight:600;font-size:15px;font-family:inherit;padding:8px 14px;border-radius:9px;min-height:40px;cursor:pointer}
 .tabs button.on{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px #0002}
@@ -159,27 +160,28 @@ input,select,textarea{font-size:16px;font-family:inherit;color:var(--ink);backgr
   <div class="top">
     <div class="logo"><svg viewBox="0 0 26 26" aria-hidden="true"><rect x="4" y="2" width="16" height="21" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7 16c2-3 3 2 5-1s2 2 4 0" fill="none" stroke="#1f4fd1" stroke-width="2" stroke-linecap="round"/><path d="M7 7h10M7 10.5h7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="wm"><span class="wm1">Easy</span><span class="wm2">Sign</span></span><span class="ver" id="ver"></span></div>
     <nav class="tabs" role="tablist">
-      <button class="on" data-v="doc">서류</button>
-      <button data-v="info">내 정보</button>
-      <button data-v="sign">서명</button>
+      <button class="on" data-v="doc" data-t="tab_doc">서류</button>
+      <button data-v="info" data-t="tab_info">내 정보</button>
+      <button data-v="sign" data-t="tab_sign">서명</button>
     </nav>
+    <button id="langBtn" class="lang" aria-label="Language / 언어">EN</button>
   </div>
   <div class="tools" id="tools" hidden>
     <div class="trow">
-      <button id="openBtn2">파일 열기</button>
-      <button id="camBtn2">사진 찍기</button>
-      <button id="autoBtn">자동 입력</button>
-      <button id="closeBtn" class="del">취소</button>
+      <button id="openBtn2" data-t="b_open">파일 열기</button>
+      <button id="camBtn2" data-t="b_cam">사진 찍기</button>
+      <button id="autoBtn" data-t="b_auto">자동 입력</button>
+      <button id="closeBtn" class="del" data-t="b_cancel">취소</button>
       <span class="grow"></span>
-      <button class="pri" id="saveBtn">저장</button>
+      <button class="pri" id="saveBtn" data-t="b_save">저장</button>
     </div>
     <div class="trow modes">
-      <button class="mode on" data-m="select" aria-label="선택·이동" title="선택·이동"><svg class="cbx" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.8v13.4l3.4-3.3 2.3 5 2.3-1-2.3-5h4.7z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg></button>
-      <button class="mode" data-m="text">텍스트</button>
-      <button class="mode" data-m="sig">서명</button>
-      <button class="mode" data-m="ini">이니셜</button>
-      <button class="mode" data-m="date">날짜</button>
-      <button class="mode" data-m="check" aria-label="체크 표시"><svg class="cbx" viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="2.5" width="15" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6 10.3l2.8 2.8L14.3 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button class="mode on" data-m="select" data-tal="al_select" aria-label="선택·이동" title="선택·이동"><svg class="cbx" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.8v13.4l3.4-3.3 2.3 5 2.3-1-2.3-5h4.7z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg></button>
+      <button class="mode" data-m="text" data-t="m_text">텍스트</button>
+      <button class="mode" data-m="sig" data-t="m_sig">서명</button>
+      <button class="mode" data-m="ini" data-t="m_ini">이니셜</button>
+      <button class="mode" data-m="date" data-t="m_date">날짜</button>
+      <button class="mode" data-m="check" data-tal="al_check" aria-label="체크 표시"><svg class="cbx" viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="2.5" width="15" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6 10.3l2.8 2.8L14.3 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     </div>
   </div>
 </header>
@@ -188,14 +190,14 @@ input,select,textarea{font-size:16px;font-family:inherit;color:var(--ink);backgr
   <section class="view" id="v-doc">
     <div id="emptyDoc" class="empty-state">
       <div>
-        <h1>서류를 열면<br>자동으로 입력됩니다.</h1>
-        <p>PDF의 입력 칸이나 "Name, Date, Signature" 같은 글자를 찾아서 미리 저장한 정보와 서명을 넣어 줍니다. 종이 서류는 사진으로 찍으면 PDF로 바꾸고, 빈칸을 찾아 자동으로 입력됩니다.</p>
-        <div class="row"><button class="pri" id="openBtn">파일 열기</button><button id="camBtn">사진 찍기</button></div>
-        <p class="hint" style="margin:8px 0 0">PDF, 사진(JPG·PNG·HEIC), 텍스트 파일을 열 수 있어요.</p>
+        <h1 data-th="h1">서류를 열면<br>자동으로 입력됩니다.</h1>
+        <p data-t="intro">PDF의 입력 칸이나 "Name, Date, Signature" 같은 글자를 찾아서 미리 저장한 정보와 서명을 넣어 줍니다. 종이 서류는 사진으로 찍으면 PDF로 바꾸고, 빈칸을 찾아 자동으로 입력됩니다.</p>
+        <div class="row"><button class="pri" id="openBtn" data-t="b_open">파일 열기</button><button id="camBtn" data-t="b_cam">사진 찍기</button></div>
+        <p class="hint" style="margin:8px 0 0" data-t="open_hint">PDF, 사진(JPG·PNG·HEIC), 텍스트 파일을 열 수 있어요.</p>
         <ul class="check" id="checklist"></ul>
       </div>
       <div class="drop" id="drop">
-        <svg viewBox="0 0 320 300" role="img" aria-label="서명이 들어간 서류">
+        <svg viewBox="0 0 320 300" role="img" data-tal="al_illus" aria-label="서명이 들어간 서류">
           <rect x="62" y="22" width="200" height="262" rx="8" fill="#0002" transform="translate(6 6)"/>
           <rect x="62" y="22" width="200" height="262" rx="8" fill="#fff" stroke="#d5dbe5"/>
           <rect x="62" y="22" width="200" height="6" rx="3" fill="#1f4fd1"/>
@@ -213,7 +215,7 @@ input,select,textarea{font-size:16px;font-family:inherit;color:var(--ink);backgr
       </div>
     </div>
     <div id="docArea" hidden>
-      <div class="banner" id="tplBanner" hidden><span class="grow">이 서류는 전에 작성한 적이 있어요. 그때와 같은 위치에 채울까요?</span><button class="pri" id="tplYes">같은 위치로 채우기</button><button id="tplNo">닫기</button></div>
+      <div class="banner" id="tplBanner" hidden><span class="grow" data-t="tpl_msg">이 서류는 전에 작성한 적이 있어요. 그때와 같은 위치에 채울까요?</span><button class="pri" id="tplYes" data-t="tpl_yes">같은 위치로 채우기</button><button id="tplNo" data-t="b_close">닫기</button></div>
       <p id="status"></p>
       <div id="pages"></div>
     </div>
@@ -224,35 +226,36 @@ input,select,textarea{font-size:16px;font-family:inherit;color:var(--ink);backgr
 
   <section class="view" id="v-info" hidden>
     <details class="card fold" data-fold="info" open>
-      <summary><h2>내 정보</h2></summary>
-      <p class="sub">저장된 내용으로 빈칸을 찾아 자동으로 들어갑니다.<br>영어로 입력하세요.</p>
+      <summary><h2 data-t="info_h">내 정보</h2></summary>
+      <p class="sub" data-th="info_sub">저장된 내용으로 빈칸을 찾아 자동으로 들어갑니다.<br>영어로 입력하세요.</p>
       <div class="grid" id="profForm"></div>
     </details>
     <details class="card fold" data-fold="custom" open>
-      <summary><h2>직접 추가한 항목</h2></summary>
-      <p class="sub">서류에 따로 넣어야 하는 정보를 추가하세요. "서류에서 찾을 단어"를 비워 두면 항목 이름으로 찾아요.</p>
+      <summary><h2 data-t="cust_h">직접 추가한 항목</h2></summary>
+      <p class="sub" data-t="cust_sub">서류에 따로 넣어야 하는 정보를 추가하세요. "서류에서 찾을 단어"를 비워 두면 항목 이름으로 찾아요.</p>
       <div id="custList"></div>
-      <button id="addCust">+ 항목 추가</button>
+      <button id="addCust" data-t="add_cust">+ 항목 추가</button>
     </details>
     <details class="card fold" data-fold="settings" open>
-      <summary><h2>설정</h2></summary>
+      <summary><h2 data-t="set_h">설정</h2></summary>
       <div class="grid">
-        <p class="hint" style="grid-column:1/-1;margin:0">EasySign <span id="ver2"></span> · 서명과 정보는 이 기기에만 저장돼요</p>
-        <label class="f">날짜 형식<select id="dateFmt"><option value="us">11/29/2026 (미국식)</option><option value="iso">2026-11-29</option><option value="kr">2026년 11월 29일</option><option value="long">November 29, 2026</option></select></label>
-        <label class="f">서류 열 때<select id="autoSet"><option value="1">자동으로 채우기</option><option value="0">채우지 않고 직접 넣기</option></select></label>
-        <label class="f">사진 서류 글자 읽기 (OCR)<select id="ocrSet"><option value="1">켜기 — 사진에서도 칸을 찾아 채움</option><option value="0">끄기</option></select></label>
-        <label class="f">저장할 때 입력 칸<select id="flatSet"><option value="0">나중에 고칠 수 있게 두기</option><option value="1">고정하기 (수정 불가)</option></select></label>
+        <p class="hint" style="grid-column:1/-1;margin:0">EasySign <span id="ver2"></span> · <span data-t="set_note">서명과 정보는 이 기기에만 저장돼요</span></p>
+        <label class="f"><span data-t="l_lang">언어 (Language)</span><select id="langSel"><option value="ko">한국어</option><option value="en">English</option></select></label>
+        <label class="f"><span data-t="l_datefmt">날짜 형식</span><select id="dateFmt"><option value="us" data-t="o_us">11/29/2026 (미국식)</option><option value="iso">2026-11-29</option><option value="kr">2026년 11월 29일</option><option value="long">November 29, 2026</option></select></label>
+        <label class="f"><span data-t="l_onopen">서류 열 때</span><select id="autoSet"><option value="1" data-t="o_auto1">자동으로 채우기</option><option value="0" data-t="o_auto0">채우지 않고 직접 넣기</option></select></label>
+        <label class="f"><span data-t="l_ocr">사진 서류 글자 읽기 (OCR)</span><select id="ocrSet"><option value="1" data-t="o_ocr1">켜기 — 사진에서도 칸을 찾아 채움</option><option value="0" data-t="o_ocr0">끄기</option></select></label>
+        <label class="f"><span data-t="l_flat">저장할 때 입력 칸</span><select id="flatSet"><option value="0" data-t="o_flat0">나중에 고칠 수 있게 두기</option><option value="1" data-t="o_flat1">고정하기 (수정 불가)</option></select></label>
       </div>
     </details>
   </section>
 
   <section class="view" id="v-sign" hidden>
     <div class="card">
-      <h2>내 서명</h2>
-      <p class="sub">손가락이나 마우스로 그리거나,<br>흰 종이에 서명한 후 사진을 찍어 올리세요.</p>
+      <h2 data-t="sign_h">내 서명</h2>
+      <p class="sub" data-th="sign_sub">손가락이나 마우스로 그리거나,<br>흰 종이에 서명한 후 사진을 찍어 올리세요.</p>
       <div class="sigbox">
-        <div><strong>서명 (Signature)</strong><div class="sigprev" id="prev-sig"></div><div class="row"><button class="pri" data-draw="sig">시작</button><button data-up="sig">올리기</button><button class="del" data-clear="sig">삭제</button></div></div>
-        <div><strong>이니셜 (Initials)</strong><div class="sigprev" id="prev-ini"></div><div class="row"><button class="pri" data-draw="ini">시작</button><button data-up="ini">올리기</button><button class="del" data-clear="ini">삭제</button></div></div>
+        <div><strong data-t="sig_lbl">서명 (Signature)</strong><div class="sigprev" id="prev-sig"></div><div class="row"><button class="pri" data-draw="sig" data-t="b_draw">시작</button><button data-up="sig" data-t="b_up">올리기</button><button class="del" data-clear="sig" data-t="b_del">삭제</button></div></div>
+        <div><strong data-t="ini_lbl">이니셜 (Initials)</strong><div class="sigprev" id="prev-ini"></div><div class="row"><button class="pri" data-draw="ini" data-t="b_draw">시작</button><button data-up="ini" data-t="b_up">올리기</button><button class="del" data-clear="ini" data-t="b_del">삭제</button></div></div>
       </div>
       <input type="file" id="sigFile" accept="image/*" hidden>
     </div>
@@ -264,25 +267,25 @@ input,select,textarea{font-size:16px;font-family:inherit;color:var(--ink);backgr
     <h3 id="padTitle">서명 그리기</h3>
     <canvas id="pad"></canvas>
     <div class="row" style="margin-top:12px">
-      <label class="row hint">잉크 <select id="penColor" style="width:auto"><option value="#0b1f66">파랑</option><option value="#111111">검정</option></select></label>
+      <label class="row hint"><span data-t="ink">잉크</span> <select id="penColor" style="width:auto"><option value="#0b1f66" data-t="blue">파랑</option><option value="#111111" data-t="black">검정</option></select></label>
       <span class="grow"></span>
-      <button id="padClear">다시 쓰기</button><button id="padCancel">취소</button><button class="pri" id="padSave">저장</button>
+      <button id="padClear" data-t="b_redo">다시 쓰기</button><button id="padCancel" data-t="b_cancel">취소</button><button class="pri" id="padSave" data-t="b_save">저장</button>
     </div>
   </div>
 </div>
 
 <div class="modal" id="scanModal" hidden>
   <div class="mbox" style="width:min(900px,100%)">
-    <div class="row"><h3 class="grow" style="margin:0">사진을 PDF로 만들기</h3><span class="hint" id="scanCount"></span></div>
-    <p class="hint" style="margin:4px 0 12px">사진 한 장이 한 쪽이 돼요. 순서를 바꾸거나 돌릴 수 있어요.</p>
+    <div class="row"><h3 class="grow" style="margin:0" data-t="scan_h">사진을 PDF로 만들기</h3><span class="hint" id="scanCount"></span></div>
+    <p class="hint" style="margin:4px 0 12px" data-t="scan_sub">사진 한 장이 한 쪽이 돼요. 순서를 바꾸거나 돌릴 수 있어요.</p>
     <div class="scans" id="scans"></div>
     <div class="scanopt">
-      <label class="f">보정<select id="scanFilter"><option value="doc">흑백 스캔</option><option value="color">컬러 스캔</option><option value="orig">원본 그대로</option></select></label>
-      <label class="f">용지<select id="scanPaper"><option value="letter">Letter</option><option value="a4">A4</option><option value="fit">사진 크기</option></select></label>
+      <label class="f"><span data-t="l_filter">보정</span><select id="scanFilter"><option value="doc" data-t="f_doc">흑백 스캔</option><option value="color" data-t="f_color">컬러 스캔</option><option value="orig" data-t="f_orig">원본 그대로</option></select></label>
+      <label class="f"><span data-t="l_paper">용지</span><select id="scanPaper"><option value="letter">Letter</option><option value="a4">A4</option><option value="fit" data-t="p_fit">사진 크기</option></select></label>
     </div>
     <div class="scanbar">
-      <button id="scanCam">+ <span class="lg">한 장 </span>더 찍기</button><button id="scanAdd">+ 사진 추가</button>
-      <button id="scanCancel">취소</button><button class="pri" id="scanMake">PDF 만들기</button>
+      <button id="scanCam" data-t="b_more">+ 더 찍기</button><button id="scanAdd" data-t="b_addph">+ 사진 추가</button>
+      <button id="scanCancel" data-t="b_cancel">취소</button><button class="pri" id="scanMake" data-t="b_mkpdf">PDF 만들기</button>
     </div>
   </div>
 </div>
@@ -290,10 +293,10 @@ input,select,textarea{font-size:16px;font-family:inherit;color:var(--ink);backgr
 <div class="modal" id="cropModal" hidden>
   <div class="mbox">
     <h3 id="cropTitle">서명 사진 맞추기</h3>
-    <p class="hint" style="margin:0 0 10px">서명이 틀 안에 크게 들어오도록 끌어서 옮기고, 두 손가락으로 벌리거나 버튼으로 확대하세요. 흰 배경은 저장할 때 지워져요.</p>
+    <p class="hint" style="margin:0 0 10px" data-t="crop_sub">서명이 틀 안에 크게 들어오도록 끌어서 옮기고, 두 손가락으로 벌리거나 버튼으로 확대하세요. 흰 배경은 저장할 때 지워져요.</p>
     <div id="cropStage"><canvas id="cropCv"></canvas></div>
-    <div class="cropbar"><button id="cropOut" aria-label="축소">−</button><button id="cropIn" aria-label="확대">+</button><button id="cropRot">↻ 돌리기</button><button id="cropFitBtn">처음대로</button></div>
-    <div class="cropbar two"><button id="cropCancel">취소</button><button class="pri" id="cropSave">저장</button></div>
+    <div class="cropbar"><button id="cropOut" data-tal="al_zout" aria-label="축소">−</button><button id="cropIn" data-tal="al_zin" aria-label="확대">+</button><button id="cropRot" data-t="b_rot">↻ 돌리기</button><button id="cropFitBtn" data-t="b_reset">처음대로</button></div>
+    <div class="cropbar two"><button id="cropCancel" data-t="b_cancel">취소</button><button class="pri" id="cropSave" data-t="b_save">저장</button></div>
   </div>
 </div>
 
@@ -303,9 +306,15 @@ input,select,textarea{font-size:16px;font-family:inherit;color:var(--ink);backgr
 <script>
 {
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){toast('이 브라우저에 저장할 수 없어요')}}};
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){toast(t('t_nostore'))}}};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9);
+/* ---------- 언어 (한국어 / English) ---------- */
+const T={ko:{"tab_doc": "서류", "tab_info": "내 정보", "tab_sign": "서명", "b_open": "파일 열기", "b_cam": "사진 찍기", "b_auto": "자동 입력", "b_cancel": "취소", "b_save": "저장", "b_close": "닫기", "m_text": "텍스트", "m_sig": "서명", "m_ini": "이니셜", "m_date": "날짜", "al_select": "선택·이동", "al_check": "체크 표시", "h1": "서류를 열면<br>자동으로 입력됩니다.", "intro": "PDF의 입력 칸이나 \"Name, Date, Signature\" 같은 글자를 찾아서 미리 저장한 정보와 서명을 넣어 줍니다. 종이 서류는 사진으로 찍으면 PDF로 바꾸고, 빈칸을 찾아 자동으로 입력됩니다.", "open_hint": "PDF, 사진(JPG·PNG·HEIC), 텍스트 파일을 열 수 있어요.", "al_illus": "서명이 들어간 서류", "drop_desk": "여기에 PDF를 끌어다 놓거나 눌러서 고르세요", "drop_touch": "여기를 눌러 서류를 고르세요", "tpl_msg": "이 서류는 전에 작성한 적이 있어요. 그때와 같은 위치에 채울까요?", "tpl_yes": "같은 위치로 채우기", "info_h": "내 정보", "info_sub": "저장된 내용으로 빈칸을 찾아 자동으로 들어갑니다.<br>영어로 입력하세요.", "cust_h": "직접 추가한 항목", "cust_sub": "서류에 따로 넣어야 하는 정보를 추가하세요. \"서류에서 찾을 단어\"를 비워 두면 항목 이름으로 찾아요.", "add_cust": "+ 항목 추가", "set_h": "설정", "set_note": "서명과 정보는 이 기기에만 저장돼요", "l_lang": "언어 (Language)", "l_datefmt": "날짜 형식", "o_us": "11/29/2026 (미국식)", "l_onopen": "서류 열 때", "o_auto1": "자동으로 채우기", "o_auto0": "채우지 않고 직접 넣기", "l_ocr": "사진 서류 글자 읽기 (OCR)", "o_ocr1": "켜기 — 사진에서도 칸을 찾아 채움", "o_ocr0": "끄기", "l_flat": "저장할 때 입력 칸", "o_flat0": "나중에 고칠 수 있게 두기", "o_flat1": "고정하기 (수정 불가)", "sign_h": "내 서명", "sign_sub": "손가락이나 마우스로 그리거나,<br>흰 종이에 서명한 후 사진을 찍어 올리세요.", "sig_lbl": "서명 (Signature)", "ini_lbl": "이니셜 (Initials)", "b_draw": "시작", "b_up": "올리기", "b_del": "삭제", "pad_sig": "서명 그리기", "pad_ini": "이니셜 그리기", "ink": "잉크", "blue": "파랑", "black": "검정", "b_redo": "다시 쓰기", "scan_h": "사진을 PDF로 만들기", "scan_sub": "사진 한 장이 한 쪽이 돼요. 순서를 바꾸거나 돌릴 수 있어요.", "l_filter": "보정", "f_doc": "흑백 스캔", "f_color": "컬러 스캔", "f_orig": "원본 그대로", "l_paper": "용지", "p_fit": "사진 크기", "b_more": "+ 더 찍기", "b_addph": "+ 사진 추가", "b_mkpdf": "PDF 만들기", "crop_sig": "서명 사진 맞추기", "crop_ini": "이니셜 사진 맞추기", "crop_sub": "서명이 틀 안에 크게 들어오도록 끌어서 옮기고, 두 손가락으로 벌리거나 버튼으로 확대하세요. 흰 배경은 저장할 때 지워져요.", "b_rot": "↻ 돌리기", "b_reset": "처음대로", "al_zout": "축소", "al_zin": "확대", "f_name": "이름 (Full name)", "f_first": "이름 (First name)", "f_last": "성 (Last name)", "f_company": "회사·상호", "f_title": "직함 (Title)", "f_address": "주소 (Street)", "f_city": "도시 (City)", "f_state": "주 (State)", "f_zip": "우편번호 (ZIP)", "f_phone": "전화", "f_fax": "팩스", "f_email": "이메일", "f_dob": "생년월일", "s_name": "전체 이름", "s_first": "First name", "s_last": "Last name", "s_company": "회사·상호", "s_title": "직함", "s_addrfull": "전체 주소", "s_address": "거리 주소", "s_cityline": "도시, 주 ZIP", "s_city": "도시", "s_state": "주", "s_zip": "ZIP", "s_phone": "전화", "s_fax": "팩스", "s_email": "이메일", "s_date": "오늘 날짜", "s_dob": "생년월일", "s_sig": "서명", "s_ini": "이니셜", "t_nostore": "이 브라우저에 저장할 수 없어요", "new_item": "새 항목", "c_name": "항목 이름", "c_val": "넣을 값", "c_words": "서류에서 찾을 단어", "c_ph_name": "예: Tax ID", "c_ph_val": "예: 12-3456789", "c_ph_words": "예: tax id, ein", "none_yet": "아직 없어요.", "no_sig": "저장된 서명이 없어요", "no_ini": "저장된 이니셜이 없어요", "t_empty_sig": "서명이 비어 있어요", "t_saved": "저장했어요", "t_draw_first": "먼저 서명을 그려 주세요", "t_nosig_found": "서명을 찾지 못했어요. 확대해서 서명이 틀 안에 크게 들어오게 맞춰 주세요", "t_photo_bad": "사진을 열 수 없어요", "ck_sig_ok": "서명 저장됨", "ck_sig_no": "서명이 아직 없어요 — <a data-go=\"sign\">서명 만들기</a>", "ck_info_ok": "내 정보 {n}개 저장됨", "ck_info_no": "자동으로 넣을 정보가 없어요 — <a data-go=\"info\">내 정보 적기</a>", "t_office": "Word·Excel·한글 파일은 여기서 바꿀 수 없어요. 그 앱에서 \"프린트 → PDF로 저장\"을 하거나, 화면을 사진으로 찍어 넣어 주세요", "t_badfile": "이 파일은 PDF로 바꿀 수 없어요. PDF·사진·텍스트 파일만 돼요", "t_badph": "{n}장은 열 수 없었어요", "t_heic": " (HEIC 사진은 Safari에서 열거나 JPG로 바꿔 주세요)", "pages": "{n}쪽", "pg_n": "{n}쪽", "al_rot": "돌리기", "al_prev": "앞으로", "al_next": "뒤로", "al_rm": "빼기", "t_nolib": "PDF 도구를 불러오지 못했어요. 인터넷 연결을 확인해 주세요", "making": "만드는 중…", "t_mkfail": "PDF를 만들지 못했어요", "t_openfail": "이 PDF를 열 수 없어요 (암호가 걸렸거나 손상된 파일일 수 있어요)", "t_ocrfail": "사진 속 글자를 읽지 못했어요. 인터넷 연결을 확인해 주세요", "st_pages": "{n}쪽 · ", "st_field": "입력 칸 {a}개 중 {b}개를 채웠어요. 노란 칸은 비어 있는 칸 — 눌러서 적으면 돼요.", "st_flat_ocr": "사진 속 글자를 읽어서 {n}곳을 채웠어요. 위치가 어긋나면 끌어서 옮기세요.", "st_flat": "글자를 읽어서 {n}곳을 채웠어요. 위치가 어긋나면 끌어서 옮기세요.", "st_none": "자동으로 입력자리를 못 찾았어요. 위 도구에서 입력할 형식을 선택한 후 넣을 곳을 눌러주세요.", "st_nosig": " (서명이 아직 저장되지 않았어요 — 서명 탭에서 만들어 주세요)", "t_refilled": "다시 채웠어요", "undo": "되돌리기", "t_tpl": "전과 같은 위치로 채웠어요", "ocr_prog": "사진 속 글자 읽는 중… {a}/{b}쪽 {p}%", "ocr_start": "사진 속 글자 읽는 중… {a}/{b}쪽 (처음 한 번은 10초쯤 걸려요)", "ph_sig": "서명 자리", "ph_ini": "이니셜", "al_left": "왼쪽으로", "al_up": "위로", "al_down": "아래로", "al_right": "오른쪽으로", "ph_txt": "넣을 글자", "b_done": "완료", "al_tsm": "글자 작게", "al_tlg": "글자 크게", "b_tsm": "가−", "b_tlg": "가+", "b_clr": "비우기", "more_open": "내 정보 접기 ▴", "more_closed": "내 정보에서 고르기 ▾", "img_hint": "화살표나 끌어서 옮기기", "b_smaller": "작게", "b_bigger": "크게", "t_nosaved_sig": "저장된 서명이 없어요. 서명 탭에서 먼저 만들어 주세요", "t_nosaved_ini": "저장된 이니셜이 없어요. 서명 탭에서 먼저 만들어 주세요", "t_tap": "넣을 곳을 눌러주세요", "t_done": "완성했어요", "t_savedfile": "“{f}” 저장했어요", "t_mkfail2": "PDF를 만들지 못했어요: {e}", "t_cancelled": "서류를 취소했어요", "reopen": "다시 열기"},en:{"tab_doc": "Docs", "tab_info": "My Info", "tab_sign": "Sign", "b_open": "Open file", "b_cam": "Camera", "b_auto": "Autofill", "b_cancel": "Cancel", "b_save": "Save", "b_close": "Close", "m_text": "Text", "m_sig": "Sign", "m_ini": "Initials", "m_date": "Date", "al_select": "Select & move", "al_check": "Check mark", "h1": "Open a document.<br>It fills itself in.", "intro": "Finds form fields and labels like \"Name, Date, Signature\" and fills in your saved info and signature. Take a photo of a paper form and it becomes a PDF that fills itself in too.", "open_hint": "Opens PDFs, photos (JPG·PNG·HEIC) and text files.", "al_illus": "A signed document", "drop_desk": "Drop a PDF here or click to choose", "drop_touch": "Tap here to choose a document", "tpl_msg": "You have filled this document before. Use the same positions?", "tpl_yes": "Use same positions", "info_h": "My info", "info_sub": "What you save here is filled into matching blanks automatically.", "cust_h": "Custom fields", "cust_sub": "Add any other info your forms ask for. If \"Words to find\" is empty, the field name is used.", "add_cust": "+ Add field", "set_h": "Settings", "set_note": "Your signature and info are stored on this device only", "l_lang": "Language", "l_datefmt": "Date format", "o_us": "11/29/2026 (US)", "l_onopen": "When a document opens", "o_auto1": "Fill in automatically", "o_auto0": "Leave blank, place by hand", "l_ocr": "Read text in photos (OCR)", "o_ocr1": "On — find blanks in photos too", "o_ocr0": "Off", "l_flat": "Form fields when saving", "o_flat0": "Keep editable", "o_flat1": "Flatten (not editable)", "sign_h": "My signature", "sign_sub": "Draw with your finger or mouse,<br>or sign white paper and upload a photo.", "sig_lbl": "Signature", "ini_lbl": "Initials", "b_draw": "Draw", "b_up": "Upload", "b_del": "Delete", "pad_sig": "Draw your signature", "pad_ini": "Draw your initials", "ink": "Ink", "blue": "Blue", "black": "Black", "b_redo": "Clear", "scan_h": "Photos to PDF", "scan_sub": "Each photo becomes one page. You can reorder or rotate them.", "l_filter": "Enhance", "f_doc": "B&W scan", "f_color": "Color scan", "f_orig": "Original", "l_paper": "Paper", "p_fit": "Photo size", "b_more": "+ Camera", "b_addph": "+ Photos", "b_mkpdf": "Make PDF", "crop_sig": "Fit signature photo", "crop_ini": "Fit initials photo", "crop_sub": "Drag so the signature fills the frame. Pinch or use the buttons to zoom. The white background is removed when you save.", "b_rot": "↻ Rotate", "b_reset": "Reset", "al_zout": "Zoom out", "al_zin": "Zoom in", "f_name": "Full name", "f_first": "First name", "f_last": "Last name", "f_company": "Company", "f_title": "Title", "f_address": "Street address", "f_city": "City", "f_state": "State", "f_zip": "ZIP code", "f_phone": "Phone", "f_fax": "Fax", "f_email": "Email", "f_dob": "Date of birth", "s_name": "Full name", "s_first": "First name", "s_last": "Last name", "s_company": "Company", "s_title": "Title", "s_addrfull": "Full address", "s_address": "Street", "s_cityline": "City, State ZIP", "s_city": "City", "s_state": "State", "s_zip": "ZIP", "s_phone": "Phone", "s_fax": "Fax", "s_email": "Email", "s_date": "Today", "s_dob": "Date of birth", "s_sig": "Signature", "s_ini": "Initials", "t_nostore": "This browser cannot save data", "new_item": "New field", "c_name": "Field name", "c_val": "Value", "c_words": "Words to find", "c_ph_name": "e.g. Tax ID", "c_ph_val": "e.g. 12-3456789", "c_ph_words": "e.g. tax id, ein", "none_yet": "Nothing yet.", "no_sig": "No signature saved", "no_ini": "No initials saved", "t_empty_sig": "The signature is empty", "t_saved": "Saved", "t_draw_first": "Draw your signature first", "t_nosig_found": "No signature found. Zoom in so it fills the frame.", "t_photo_bad": "Could not open the photo", "ck_sig_ok": "Signature saved", "ck_sig_no": "No signature yet — <a data-go=\"sign\">create one</a>", "ck_info_ok": "{n} info items saved", "ck_info_no": "No info to fill in — <a data-go=\"info\">add my info</a>", "t_office": "Word, Excel and HWP files cannot be converted here. Use \"Print → Save as PDF\" in that app, or take a photo.", "t_badfile": "This file cannot be made into a PDF. Only PDFs, photos and text files work.", "t_badph": "{n} photo(s) could not be opened", "t_heic": " (open HEIC photos in Safari or convert them to JPG)", "pages": "{n} p.", "pg_n": "p.{n}", "al_rot": "Rotate", "al_prev": "Move earlier", "al_next": "Move later", "al_rm": "Remove", "t_nolib": "Could not load the PDF tools. Check your internet connection.", "making": "Working…", "t_mkfail": "Could not make the PDF", "t_openfail": "Could not open this PDF (it may be password-protected or damaged)", "t_ocrfail": "Could not read the text in the photo. Check your internet connection.", "st_pages": "{n} page(s) · ", "st_field": "Filled {b} of {a} form fields. Yellow boxes are empty — tap to type.", "st_flat_ocr": "Read the photo and filled {n} spot(s). Drag to adjust if needed.", "st_flat": "Filled {n} spot(s). Drag to adjust if needed.", "st_none": "No blanks found automatically. Pick what to add from the tools above, then tap where it goes.", "st_nosig": " (No signature saved yet — create one in the Sign tab)", "t_refilled": "Filled in again", "undo": "Undo", "t_tpl": "Filled using the same positions", "ocr_prog": "Reading photo text… page {a}/{b} {p}%", "ocr_start": "Reading photo text… page {a}/{b} (the first time takes about 10 seconds)", "ph_sig": "Signature", "ph_ini": "Initials", "al_left": "Move left", "al_up": "Move up", "al_down": "Move down", "al_right": "Move right", "ph_txt": "Text to add", "b_done": "Done", "al_tsm": "Smaller text", "al_tlg": "Larger text", "b_tsm": "A−", "b_tlg": "A+", "b_clr": "Clear", "more_open": "Hide my info ▴", "more_closed": "Choose from my info ▾", "img_hint": "Use arrows or drag to move", "b_smaller": "−", "b_bigger": "+", "t_nosaved_sig": "No signature saved. Create one in the Sign tab first.", "t_nosaved_ini": "No initials saved. Create them in the Sign tab first.", "t_tap": "Tap where it goes", "t_done": "Done", "t_savedfile": "Saved “{f}”", "t_mkfail2": "Could not make the PDF: {e}", "t_cancelled": "Document cancelled", "reopen": "Reopen"}};
+let LANG=(()=>{try{const v=JSON.parse(localStorage.getItem('ps_lang')||'null');if(v==='ko'||v==='en')return v}catch(e){}return /^ko/i.test(navigator.language||'')?'ko':'en'})();
+function t(k,v){let s=(T[LANG]&&T[LANG][k]!=null)?T[LANG][k]:(T.ko[k]!=null?T.ko[k]:k);if(v)for(const n in v)s=s.split('{'+n+'}').join(String(v[n]));return s}
+function fitButtons(){requestAnimationFrame(()=>{document.querySelectorAll('.tools button,.scanbar button,.cropbar button,.sbtn button,.srow button,.tabs button,.sigbox .row button,.lang,.cgb button,.more').forEach(b=>{b.style.fontSize='';if(!b.offsetParent||!b.clientWidth)return;let fs=parseFloat(getComputedStyle(b).fontSize),n=0;while(b.scrollWidth>b.clientWidth+1&&fs>10&&n++<24){fs-=0.5;b.style.fontSize=fs+'px'}})})}
+
 if(window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
 const DEF=[['name','이름 (Full name)','Jane Kim'],['first','이름 (First name)','Jane'],['last','성 (Last name)','Kim'],['company','회사·상호','ABC Company'],['title','직함 (Title)','Owner'],['address','주소 (Street)','123 Main St'],['city','도시 (City)','Springfield'],['state','주 (State)','IL'],['zip','우편번호 (ZIP)','62701'],['phone','전화','555-123-4567'],['fax','팩스',''],['email','이메일','name@example.com'],['dob','생년월일','01/01/1980']];
@@ -313,7 +322,7 @@ const KLABEL={date:'오늘 날짜',sig:'서명',ini:'이니셜'};DEF.forEach(d=>
 const RULES=[['ini',/initial|이니셜/i],['dob',/birth|\bdob\b|생년월일/i],['date',/\bdate\b|날짜|일자|작성일/i],['sig',/\bsign|서명|싸인/i],['email',/e-?mail|이메일/i],['fax',/\bfax\b|팩스/i],['phone',/phone|\btel\b|mobile|\bcell|전화|연락처/i],['company',/company|business|organi[sz]ation|employer|\bfirm\b|회사|상호|업체/i],['zip',/\bzip|postal|우편/i],['city',/\bcity\b|도시/i],['state',/\bstate\b/i],['title',/\btitle\b|position|직함|직위/i],['address',/address|street|주소/i],['first',/first\s*name|given\s*name/i],['last',/last\s*name|surname|family\s*name/i],['name',/name|성명|이름/i]];
 
 let profile=LS.get('ps_profile',{}), custom=LS.get('ps_custom',[]), sigs=LS.get('ps_sigs',{}), set=LS.get('ps_set',{datefmt:'us',auto:1,flatten:0});
-const APP_VERSION='v1.5.7';
+const APP_VERSION='v1.6.0';
 let doc=null, items=[], sel=null, mode='select', prevItems=null;
 
 function toast(msg,actLabel,act,mid){const t=$('#toast');t.classList.toggle('mid',!!mid);t.innerHTML='<span></span>';t.firstChild.textContent=msg;if(actLabel){const b=document.createElement('button');b.textContent=actLabel;b.onclick=()=>{t.hidden=true;act()};t.appendChild(b)}t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,actLabel?6000:2800)}
@@ -328,18 +337,18 @@ function val(k){if(!k)return '';if(k==='date')return fmtDate(new Date());if(k.st
   if(k==='name'&&!profile.name)return [profile.first,profile.last].filter(Boolean).join(' ');return profile[k]||''}
 const CGROUPS=[['이름',['name','first','last']],['회사',['company','title']],['주소',['addrfull','address','cityline','city','state','zip']],['연락처',['phone','fax','email']],['날짜',['date','dob']]];
 const SHORT={name:'전체 이름',first:'First name',last:'Last name',company:'회사·상호',title:'직함',addrfull:'전체 주소',address:'거리 주소',cityline:'도시, 주 ZIP',city:'도시',state:'주',zip:'ZIP',phone:'전화',fax:'팩스',email:'이메일',date:'오늘 날짜',dob:'생년월일'};
-function keyLabel(k){if(k&&k.startsWith('c:')){const c=custom.find(c=>'c:'+c.id===k);return c?c.label:''}return KLABEL[k]||''}
+function keyLabel(k){if(k&&k.startsWith('c:')){const c=custom.find(c=>'c:'+c.id===k);return c?c.label:''}return t('s_'+k)}
 
 /* ---------- 탭 ---------- */
-function showView(v){$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));$$('.view').forEach(s=>s.hidden=s.id!=='v-'+v);$('#tools').hidden=!(v==='doc'&&doc);if(v!=='doc')$('#sheet').hidden=true;else renderSheet();if(v==='doc'&&!doc)renderChecklist()}
+function showView(v){$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));$$('.view').forEach(s=>s.hidden=s.id!=='v-'+v);$('#tools').hidden=!(v==='doc'&&doc);if(v!=='doc')$('#sheet').hidden=true;else renderSheet();if(v==='doc'&&!doc)renderChecklist();fitButtons()}
 $$('.tabs button').forEach(b=>b.onclick=()=>showView(b.dataset.v));
 
 /* ---------- 내 정보 ---------- */
-function renderProfile(){$('#profForm').innerHTML=DEF.map(([k,l,ph])=>`<label class="f">${esc(l)}<input data-k="${k}" value="${esc(profile[k]||'')}" placeholder="${esc(ph)}" autocomplete="off"></label>`).join('');
-  $('#custList').innerHTML=custom.map((c,i)=>`<div class="cust" data-id="${esc(c.id)}"><div class="custh"><b>${esc(c.label)||'새 항목'}</b><button class="del" data-cdel>삭제</button></div><div class="grid3"><label class="f">항목 이름<input data-c="label" value="${esc(c.label)}" placeholder="예: Tax ID" autocomplete="off"></label><label class="f">넣을 값<input data-c="value" value="${esc(c.value)}" placeholder="예: 12-3456789" autocomplete="off"></label><label class="f">서류에서 찾을 단어<input data-c="words" value="${esc(c.words)}" placeholder="예: tax id, ein" autocomplete="off"></label></div></div>`).join('')||'<p class="hint">아직 없어요.</p>';
+function renderProfile(){$('#profForm').innerHTML=DEF.map(([k,l,ph])=>`<label class="f">${esc(t('f_'+k))}<input data-k="${k}" value="${esc(profile[k]||'')}" placeholder="${esc(ph)}" autocomplete="off"></label>`).join('');
+  $('#custList').innerHTML=custom.map((c,i)=>`<div class="cust" data-id="${esc(c.id)}"><div class="custh"><b>${esc(c.label)||t('new_item')}</b><button class="del" data-cdel>${t('b_del')}</button></div><div class="grid3"><label class="f">${t('c_name')}<input data-c="label" value="${esc(c.label)}" placeholder="${t('c_ph_name')}" autocomplete="off"></label><label class="f">${t('c_val')}<input data-c="value" value="${esc(c.value)}" placeholder="${t('c_ph_val')}" autocomplete="off"></label><label class="f">${t('c_words')}<input data-c="words" value="${esc(c.words)}" placeholder="${t('c_ph_words')}" autocomplete="off"></label></div></div>`).join('')||`<p class="hint">${t('none_yet')}</p>`;
   $('#dateFmt').value=set.datefmt;$('#autoSet').value=String(set.auto?1:0);$('#flatSet').value=String(set.flatten?1:0);$('#ocrSet').value=String(set.ocr===0?0:1)}
 $('#profForm').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;profile[k]=e.target.value;LS.set('ps_profile',profile)});
-$('#custList').addEventListener('input',e=>{const row=e.target.closest('.cust');if(!row)return;const c=custom.find(c=>c.id===row.dataset.id);c[e.target.dataset.c]=e.target.value;LS.set('ps_custom',custom);if(e.target.dataset.c==='label')row.querySelector('.custh b').textContent=c.label||'새 항목'});
+$('#custList').addEventListener('input',e=>{const row=e.target.closest('.cust');if(!row)return;const c=custom.find(c=>c.id===row.dataset.id);c[e.target.dataset.c]=e.target.value;LS.set('ps_custom',custom);if(e.target.dataset.c==='label')row.querySelector('.custh b').textContent=c.label||t('new_item')});
 $('#custList').addEventListener('click',e=>{if(!e.target.hasAttribute('data-cdel'))return;const id=e.target.closest('.cust').dataset.id;custom=custom.filter(c=>c.id!==id);LS.set('ps_custom',custom);renderProfile()});
 $('#addCust').onclick=()=>{custom.push({id:uid(),label:'',value:'',words:''});LS.set('ps_custom',custom);renderProfile();const l=[...$$('#custList .cust')].pop();if(l){l.scrollIntoView({block:'center',behavior:'smooth'});l.querySelector('input').focus({preventScroll:true})}};
 $('#dateFmt').onchange=e=>{set.datefmt=e.target.value;LS.set('ps_set',set)};
@@ -348,13 +357,13 @@ $('#ocrSet').onchange=e=>{set.ocr=+e.target.value;LS.set('ps_set',set)};
 $('#flatSet').onchange=e=>{set.flatten=+e.target.value;LS.set('ps_set',set)};
 
 /* ---------- 서명 ---------- */
-function renderSigs(){['sig','ini'].forEach(k=>{const el=$('#prev-'+k);el.innerHTML='';if(sigs[k]){const i=new Image();i.src=sigs[k].data;i.alt=k;el.appendChild(i)}else el.innerHTML='<span>저장된 '+(k==='sig'?'서명':'이니셜')+'이 없어요</span>'})}
+function renderSigs(){['sig','ini'].forEach(k=>{const el=$('#prev-'+k);el.innerHTML='';if(sigs[k]){const i=new Image();i.src=sigs[k].data;i.alt=k;el.appendChild(i)}else el.innerHTML='<span>'+t(k==='sig'?'no_sig':'no_ini')+'</span>'})}
 function trim(cv){const ctx=cv.getContext('2d'),{width:w,height:h}=cv,d=ctx.getImageData(0,0,w,h).data;let x0=w,y0=h,x1=-1,y1=-1;
   for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>20){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
   if(x1<0)return null;const p=6,o=document.createElement('canvas');o.width=x1-x0+1+p*2;o.height=y1-y0+1+p*2;o.getContext('2d').drawImage(cv,x0-p,y0-p,o.width,o.height,0,0,o.width,o.height);return {data:o.toDataURL('image/png'),w:o.width,h:o.height}}
-function saveSig(k,r){if(!r){toast('서명이 비어 있어요');return}sigs[k]=r;LS.set('ps_sigs',sigs);renderSigs();if(doc)drawItems();toast('저장했어요')}
+function saveSig(k,r){if(!r){toast(t('t_empty_sig'));return}sigs[k]=r;LS.set('ps_sigs',sigs);renderSigs();if(doc)drawItems();toast(t('t_saved'))}
 let padKind='sig',padDirty=false;const pad=$('#pad');
-function openPad(k){padKind=k;$('#padTitle').textContent=k==='sig'?'서명 그리기':'이니셜 그리기';$('#padModal').hidden=false;const r=pad.getBoundingClientRect(),dpr=devicePixelRatio||1;pad.width=r.width*dpr;pad.height=r.height*dpr;padDirty=false}
+function openPad(k){padKind=k;$('#padTitle').textContent=t(k==='sig'?'pad_sig':'pad_ini');$('#padModal').hidden=false;fitButtons();const r=pad.getBoundingClientRect(),dpr=devicePixelRatio||1;pad.width=r.width*dpr;pad.height=r.height*dpr;padDirty=false}
 {let drawing=false,last=null;const ctx=()=>pad.getContext('2d');
  pad.addEventListener('pointerdown',e=>{drawing=true;pad.setPointerCapture(e.pointerId);const r=pad.getBoundingClientRect(),s=pad.width/r.width;last=[(e.clientX-r.left)*s,(e.clientY-r.top)*s,0]});
  pad.addEventListener('pointermove',e=>{if(!drawing)return;const r=pad.getBoundingClientRect(),s=pad.width/r.width,x=(e.clientX-r.left)*s,y=(e.clientY-r.top)*s,c=ctx(),dist=Math.hypot(x-last[0],y-last[1]);const lw=Math.max(1.6,Math.min(4.2,4.4-dist/(7*s)))*s;const w=last[2]?last[2]*0.6+lw*0.4:lw;
@@ -362,7 +371,7 @@ function openPad(k){padKind=k;$('#padTitle').textContent=k==='sig'?'서명 그�
  ['pointerup','pointercancel'].forEach(t=>pad.addEventListener(t,()=>drawing=false))}
 $('#padClear').onclick=()=>{pad.getContext('2d').clearRect(0,0,pad.width,pad.height);padDirty=false};
 $('#padCancel').onclick=()=>$('#padModal').hidden=true;
-$('#padSave').onclick=()=>{if(!padDirty){toast('먼저 서명을 그려 주세요');return}saveSig(padKind,trim(pad));$('#padModal').hidden=true};
+$('#padSave').onclick=()=>{if(!padDirty){toast(t('t_draw_first'));return}saveSig(padKind,trim(pad));$('#padModal').hidden=true};
 let upKind='sig';
 $('#v-sign').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.draw)openPad(b.dataset.draw);if(b.dataset.up){upKind=b.dataset.up;$('#sigFile').click()}if(b.dataset.clear){delete sigs[b.dataset.clear];LS.set('ps_sigs',sigs);renderSigs()}});
 /* ---------- 서명 사진 맞추기 (확대·축소·이동·회전) ---------- */
@@ -376,7 +385,7 @@ function cropDraw(cv,k){const x=cv.getContext('2d'),[W,H]=cropSize(),i=crop.img;
 function cropRender(){const cv=$('#cropCv'),[W,H]=cropSize(),dpr=devicePixelRatio||1;if(cv.width!==Math.round(W*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}cropDraw(cv,dpr)}
 function cropFit(){const [W,H]=cropSize(),i=crop.img,t=crop.rot%180!==0,iw=t?i.naturalHeight:i.naturalWidth,ih=t?i.naturalWidth:i.naturalHeight;crop.sc=Math.min(W/iw,H/ih);crop.ox=crop.oy=0;cropRender()}
 function cropZoom(f,cx=0,cy=0){const ns=Math.max(0.02,Math.min(20,crop.sc*f)),r=ns/crop.sc;crop.ox=cx+(crop.ox-cx)*r;crop.oy=cy+(crop.oy-cy)*r;crop.sc=ns;cropRender()}
-function openCrop(img,kind){crop.img=img;crop.rot=0;upKind=kind;$('#cropTitle').textContent=(kind==='sig'?'서명':'이니셜')+' 사진 맞추기';stage.style.aspectRatio=kind==='sig'?'3 / 1':'2 / 1';$('#cropModal').hidden=false;requestAnimationFrame(cropFit)}
+function openCrop(img,kind){crop.img=img;crop.rot=0;upKind=kind;$('#cropTitle').textContent=t(kind==='sig'?'crop_sig':'crop_ini');stage.style.aspectRatio=kind==='sig'?'3 / 1':'2 / 1';$('#cropModal').hidden=false;requestAnimationFrame(cropFit);fitButtons()}
 stage.addEventListener('pointerdown',e=>{stage.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY])});
 stage.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;const prev=ptrs.get(e.pointerId);
   if(ptrs.size===1){crop.ox+=e.clientX-prev[0];crop.oy+=e.clientY-prev[1];ptrs.set(e.pointerId,[e.clientX,e.clientY]);cropRender();return}
@@ -389,18 +398,18 @@ $('#cropIn').onclick=()=>cropZoom(1.2);$('#cropOut').onclick=()=>cropZoom(1/1.2)
 $('#cropRot').onclick=()=>{crop.rot=(crop.rot+90)%360;cropFit()};
 $('#cropCancel').onclick=()=>{$('#cropModal').hidden=true;if(crop.img)URL.revokeObjectURL(crop.img.src);crop.img=null};
 $('#cropSave').onclick=()=>{const [W]=cropSize(),k=Math.min(4,1400/W),[w,h]=cropSize(),cv=document.createElement('canvas');cv.width=Math.round(w*k);cv.height=Math.round(h*k);cropDraw(cv,k);
-  const r=cleanSig(cv);if(!r){toast('서명을 찾지 못했어요. 확대해서 서명이 틀 안에 크게 들어오게 맞춰 주세요');return}saveSig(upKind,r);$('#cropCancel').onclick()};
+  const r=cleanSig(cv);if(!r){toast(t('t_nosig_found'));return}saveSig(upKind,r);$('#cropCancel').onclick()};
 window.addEventListener('resize',()=>{if(!$('#cropModal').hidden&&crop.img)cropRender()});
-$('#sigFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const img=new Image();img.onload=()=>openCrop(img,upKind);img.onerror=()=>toast('사진을 열 수 없어요');img.src=URL.createObjectURL(f)};
+$('#sigFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const img=new Image();img.onload=()=>openCrop(img,upKind);img.onerror=()=>toast(t('t_photo_bad'));img.src=URL.createObjectURL(f)};
 
 /* ---------- 체크리스트 ---------- */
 function renderChecklist(){const n=DEF.filter(d=>profile[d[0]]).length+custom.filter(c=>c.value).length;
-  $('#checklist').innerHTML=`<li><span class="dot ${sigs.sig?'ok':''}">${sigs.sig?'✓':''}</span>${sigs.sig?'서명 저장됨':'서명이 아직 없어요 — <a data-go="sign">서명 만들기</a>'}</li><li><span class="dot ${n?'ok':''}">${n?'✓':''}</span>${n?'내 정보 '+n+'개 저장됨':'자동으로 넣을 정보가 없어요 — <a data-go="info">내 정보 적기</a>'}</li>`}
+  $('#checklist').innerHTML=`<li><span class="dot ${sigs.sig?'ok':''}">${sigs.sig?'✓':''}</span>${sigs.sig?t('ck_sig_ok'):t('ck_sig_no')}</li><li><span class="dot ${n?'ok':''}">${n?'✓':''}</span>${n?t('ck_info_ok',{n}):t('ck_info_no')}</li>`}
 $('#checklist').addEventListener('click',e=>{const g=e.target.dataset.go;if(g)showView(g)});
 
 /* ---------- PDF 열기 ---------- */
 $('#openBtn').onclick=$('#openBtn2').onclick=$('#drop').onclick=()=>$('#file').click();
-if(matchMedia('(pointer:coarse)').matches)$('#dropHint').textContent='여기를 눌러 서류를 고르세요';
+
 $('#camBtn').onclick=$('#camBtn2').onclick=$('#scanCam').onclick=()=>$('#cam').click();
 $('#scanAdd').onclick=()=>$('#more').click();
 $('#file').onchange=e=>{handleFiles([...e.target.files]);e.target.value=''};
@@ -411,15 +420,15 @@ function handleFiles(fs){if(!fs.length)return;const pdf=fs.find(isPdf),imgs=fs.f
   if(pdf){openPdf(pdf);return}
   if(imgs.length){addScans(imgs);return}
   if(txt){textToPdf(txt);return}
-  if(other.length)toast(/\.(docx?|xlsx?|pptx?|hwpx?|pages|numbers)$/i.test(other[0].name)?'Word·Excel·한글 파일은 여기서 바꿀 수 없어요. 그 앱에서 "프린트 → PDF로 저장"을 하거나, 화면을 사진으로 찍어 넣어 주세요':'이 파일은 PDF로 바꿀 수 없어요. PDF·사진·텍스트 파일만 돼요')}
+  if(other.length)toast(/\.(docx?|xlsx?|pptx?|hwpx?|pages|numbers)$/i.test(other[0].name)?t('t_office'):t('t_badfile'))}
 
 /* ---------- 사진 → PDF ---------- */
 let scans=[];
 function loadImg(f){return new Promise((res,rej)=>{const u=URL.createObjectURL(f),i=new Image();i.onload=()=>res(i);i.onerror=()=>{URL.revokeObjectURL(u);rej(new Error(f.name))};i.src=u})}
 async function addScans(fs){if(!fs.length)return;let bad=0;
   for(const f of fs){try{const img=await loadImg(f);scans.push({id:uid(),img,rot:0,name:f.name})}catch(e){bad++}}
-  if(bad)toast(bad+'장은 열 수 없었어요'+(fs.some(f=>/hei[cf]$/i.test(f.name))?' (HEIC 사진은 Safari에서 열거나 JPG로 바꿔 주세요)':''));
-  if(scans.length){$('#scanModal').hidden=false;renderScans()}}
+  if(bad)toast(t('t_badph',{n:bad})+(fs.some(f=>/hei[cf]$/i.test(f.name))?t('t_heic'):''));
+  if(scans.length){$('#scanModal').hidden=false;renderScans();fitButtons()}}
 function process(s,maxSide,filter){const iw=s.img.naturalWidth,ih=s.img.naturalHeight,sc=Math.min(1,maxSide/Math.max(iw,ih)),w=Math.round(iw*sc),h=Math.round(ih*sc),turn=s.rot%180!==0;
   const c=document.createElement('canvas');c.width=turn?h:w;c.height=turn?w:h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
   x.translate(c.width/2,c.height/2);x.rotate(s.rot*Math.PI/180);x.drawImage(s.img,-w/2,-h/2,w,h);x.setTransform(1,0,0,1,0,0);
@@ -431,8 +440,8 @@ function process(s,maxSide,filter){const iw=s.img.naturalWidth,ih=s.img.naturalH
       else for(let j=0;j<3;j++){const v=(d[i+j]-lo)*k;d[i+j]=v>250?255:v<0?0:v}}
     x.putImageData(id,0,0)}
   return c}
-function renderScans(){$('#scanCount').textContent=scans.length+'쪽';const f=$('#scanFilter').value;
-  $('#scans').innerHTML=scans.map((s,i)=>`<div class="scan" data-id="${s.id}"><canvas></canvas><div class="row"><b>${i+1}쪽</b><button data-a="rot" aria-label="돌리기">↻</button><button data-a="up" aria-label="앞으로" ${i?'':'disabled'}>←</button><button data-a="down" aria-label="뒤로" ${i<scans.length-1?'':'disabled'}>→</button><button data-a="rm" class="del" aria-label="빼기">✕</button></div></div>`).join('');
+function renderScans(){$('#scanCount').textContent=t('pages',{n:scans.length});const f=$('#scanFilter').value;
+  $('#scans').innerHTML=scans.map((s,i)=>`<div class="scan" data-id="${s.id}"><canvas></canvas><div class="row"><b>${t('pg_n',{n:i+1})}</b><button data-a="rot" aria-label="${t('al_rot')}">↻</button><button data-a="up" aria-label="${t('al_prev')}" ${i?'':'disabled'}>←</button><button data-a="down" aria-label="${t('al_next')}" ${i<scans.length-1?'':'disabled'}>→</button><button data-a="rm" class="del" aria-label="${t('al_rm')}">✕</button></div></div>`).join('');
   $$('#scans .scan').forEach((el,i)=>{const p=process(scans[i],360,f),cv=el.querySelector('canvas');cv.width=p.width;cv.height=p.height;cv.getContext('2d').drawImage(p,0,0)})}
 $('#scans').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=scans.findIndex(s=>s.id===b.closest('.scan').dataset.id),s=scans[i];
   if(b.dataset.a==='rot')s.rot=(s.rot+90)%360;if(b.dataset.a==='up')[scans[i-1],scans[i]]=[scans[i],scans[i-1]];if(b.dataset.a==='down')[scans[i+1],scans[i]]=[scans[i],scans[i+1]];
@@ -444,35 +453,35 @@ async function canvasesToPdf(cvs,paper,name){const {PDFDocument}=PDFLib,out=awai
     if(paper==='fit'){W=612;H=612*c.height/c.width;m=0}else{[W,H]=paper==='a4'?[595.3,841.9]:[612,792];if(c.width>c.height)[W,H]=[H,W];m=14}
     const pg=out.addPage([W,H]),sc=Math.min((W-2*m)/c.width,(H-2*m)/c.height),w=c.width*sc,h=c.height*sc;pg.drawImage(jpg,{x:(W-w)/2,y:(H-h)/2,width:w,height:h})}
   out.setTitle(name);const bytes=await out.save();await openBytes(name,new Uint8Array(bytes))}
-$('#scanMake').onclick=async()=>{if(!window.PDFLib){toast('PDF 도구를 불러오지 못했어요. 인터넷 연결을 확인해 주세요');return}const b=$('#scanMake');b.disabled=true;b.textContent='만드는 중…';
+$('#scanMake').onclick=async()=>{if(!window.PDFLib){toast(t('t_nolib'));return}const b=$('#scanMake');b.disabled=true;b.textContent=t('making');
   try{const f=$('#scanFilter').value,cvs=scans.map(s=>process(s,2400,f)),d=new Date(),p=n=>String(n).padStart(2,'0');
     await canvasesToPdf(cvs,$('#scanPaper').value,`scan_${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}.pdf`);
     scans=[];$('#scanModal').hidden=true;if(doc){doc.converted=true;setStatus()}}
-  catch(err){console.error(err);toast('PDF를 만들지 못했어요')}finally{b.disabled=false;b.textContent='PDF 만들기'}};
+  catch(err){console.error(err);toast(t('t_mkfail'))}finally{b.disabled=false;b.textContent=t('b_mkpdf')}};
 
 /* ---------- 텍스트 → PDF ---------- */
-async function textToPdf(f){if(!window.PDFLib){toast('PDF 도구를 불러오지 못했어요');return}const txt=await f.text(),k=2.5,W=612*k,H=792*k,M=54*k,fs=11*k,lh=fs*1.45,cvs=[];
+async function textToPdf(f){if(!window.PDFLib){toast(t('t_nolib'));return}const txt=await f.text(),k=2.5,W=612*k,H=792*k,M=54*k,fs=11*k,lh=fs*1.45,cvs=[];
   const mk=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle='#000';x.font=`${fs}px Helvetica, Arial, "Apple SD Gothic Neo", sans-serif`;x.textBaseline='top';cvs.push(c);return x};
   let x=mk(),y=M;const nl=()=>{y+=lh;if(y>H-M-lh){x=mk();y=M}};
   for(const para of txt.replace(/\r/g,'').split('\n')){let line='';for(const ch of [...para]){if(x.measureText(line+ch).width>W-2*M){const sp=line.lastIndexOf(' ');if(sp>0){x.fillText(line.slice(0,sp),M,y);line=line.slice(sp+1)+ch}else{x.fillText(line,M,y);line=ch}nl()}else line+=ch}x.fillText(line,M,y);nl()}
-  try{await canvasesToPdf(cvs,'letter',f.name.replace(/\.txt$/i,'')+'.pdf');if(doc){doc.converted=true;setStatus()}}catch(e){toast('PDF를 만들지 못했어요')}}
+  try{await canvasesToPdf(cvs,'letter',f.name.replace(/\.txt$/i,'')+'.pdf');if(doc){doc.converted=true;setStatus()}}catch(e){toast(t('t_mkfail'))}}
 {const dz=$('#v-doc');dz.addEventListener('dragover',e=>{e.preventDefault();$('#drop').classList.add('over')});dz.addEventListener('dragleave',()=>$('#drop').classList.remove('over'));
  dz.addEventListener('drop',e=>{e.preventDefault();$('#drop').classList.remove('over');handleFiles([...e.dataTransfer.files])})}
 const tplKey=()=>'ps_tpl:'+doc.name+':'+doc.pages.length;
 
 async function openPdf(file){openBytes(file.name,new Uint8Array(await file.arrayBuffer()))}
 async function openBytes(name,bytes){
-  if(!window.pdfjsLib||!window.PDFLib){toast('PDF 도구를 불러오지 못했어요. 인터넷 연결을 확인해 주세요');return}
+  if(!window.pdfjsLib||!window.PDFLib){toast(t('t_nolib'));return}
   let me=null;
   try{
     const pdf=await pdfjsLib.getDocument({data:bytes.slice()}).promise;
     doc=me={name,bytes,pdf,pages:[]};items=[];sel=null;prevItems=null;
-    $('#emptyDoc').hidden=true;$('#docArea').hidden=false;$('#tools').hidden=false;
+    $('#emptyDoc').hidden=true;$('#docArea').hidden=false;$('#tools').hidden=false;fitButtons();
     for(let i=0;i<pdf.numPages;i++){const page=await pdf.getPage(i+1),vp=page.getViewport({scale:1});doc.pages.push({page,w:vp.width,h:vp.height,view:page.view,vp1:vp,scale:1})}
     await renderPages();if(doc!==me)return;
     const tpl=LS.get(tplKey(),null);$('#tplBanner').hidden=!tpl;
     if(set.auto)await detect();else{await detect(true);setStatus()}
-  }catch(err){if(me&&doc!==me)return;console.error(err);toast('이 PDF를 열 수 없어요 (암호가 걸렸거나 손상된 파일일 수 있어요)')}
+  }catch(err){if(me&&doc!==me)return;console.error(err);toast(t('t_openfail'))}
 }
 async function renderPages(){const wrap=$('#pages'),avail=Math.min(wrap.clientWidth||$('main').clientWidth-24,940),dpr=Math.min(devicePixelRatio||1,2.5);wrap.innerHTML='';
   for(let i=0;i<doc.pages.length;i++){const P=doc.pages[i];P.scale=avail/P.w;const vp=P.page.getViewport({scale:P.scale*dpr});
@@ -500,21 +509,20 @@ async function detect(fieldsOnly){
       for(const t of tc.items){const s=(t.str||'').trim();if(!s||s.length>34||s.split(/\s+/).length>5)continue;if(s.length>12&&!/[:_]\s*$/.test(s))continue;
         const fs=Math.hypot(t.transform[2],t.transform[3])||10,[vx,vy]=P.vp1.convertToViewportPoint(t.transform[4],t.transform[5]);cands.push({s,xEnd:vx+(t.width||fs*s.length*0.5),base:vy,fs})}
       if(set.ocr!==0&&tc.items.map(t=>t.str||'').join('').trim().length<15){usedOcr=true;cands=await ocrCands(i)}
-    }catch(e){if(doc!==D)return;console.warn(e);if(usedOcr)toast('사진 속 글자를 읽지 못했어요. 인터넷 연결을 확인해 주세요')}
+    }catch(e){if(doc!==D)return;console.warn(e);if(usedOcr)toast(t('t_ocrfail'))}
     for(const c of cands){const k=matchKey(c.s.replace(/[:_]+$/,''));if(!k)continue;const x=c.xEnd+6;if(x>P.w-30)continue;
       if(k==='sig'||k==='ini'){const h=Math.max(c.fs*2.6,22);items.push(sigItem(k,i,x,c.base-h+c.fs*0.35,h));nFlat++;continue}
       const v=val(k);if(!v)continue;const size=Math.min(Math.max(c.fs,8),12);items.push({id:uid(),page:i,type:'text',key:k,text:v,x,y:c.base-size*0.85,size});nFlat++}}
   if(doc!==D)return;doc.usedOcr=usedOcr;
   doc.stat={nField,nFilled,nFlat};drawItems();setStatus();
 }
-function setStatus(){const s=doc.stat||{};let m=doc.pages.length+'쪽 · ';
-  if(s.nField)m+=`입력 칸 ${s.nField}개 중 ${s.nFilled}개를 채웠어요. 노란 칸은 비어 있는 칸 — 눌러서 적으면 돼요.`;
-  else if(s.nFlat)m+=(doc.usedOcr?'사진 속 글자를 읽어서 ':'글자를 읽어서 ')+`${s.nFlat}곳을 채웠어요. 위치가 어긋나면 끌어서 옮기세요.`;
-  else if(doc.converted||doc.usedOcr)m+='자동으로 입력자리를 못 찾았어요. 위 도구에서 입력할 형식을 선택한 후 넣을 곳을 눌러주세요.';
-  else m+='자동으로 입력자리를 못 찾았어요. 위 도구에서 입력할 형식을 선택한 후 넣을 곳을 눌러주세요.';
-  if(!sigs.sig&&items.some(i=>i.type==='sig'))m+=' (서명이 아직 저장되지 않았어요 — 서명 탭에서 만들어 주세요)';$('#status').textContent=m}
-$('#autoBtn').onclick=async()=>{prevItems=JSON.parse(JSON.stringify(items));await detect();toast('다시 채웠어요','되돌리기',()=>{items=prevItems;drawItems()})};
-$('#tplYes').onclick=()=>{const t=LS.get(tplKey(),[]);prevItems=items;items=t.map(o=>{const it={...o,id:uid()};if(it.key&&(it.type==='text'||it.type==='field')&&it.key!=='custom')it.text=val(it.key)||it.text;if(it.type==='date')it.text=fmtDate(new Date());return it});$('#tplBanner').hidden=true;drawItems();toast('전과 같은 위치로 채웠어요','되돌리기',()=>{items=prevItems;drawItems()})};
+function setStatus(){const s=doc.stat||{};let m=t('st_pages',{n:doc.pages.length});
+  if(s.nField)m+=t('st_field',{a:s.nField,b:s.nFilled});
+  else if(s.nFlat)m+=t(doc.usedOcr?'st_flat_ocr':'st_flat',{n:s.nFlat});
+  else m+=t('st_none');
+  if(!sigs.sig&&items.some(i=>i.type==='sig'))m+=t('st_nosig');$('#status').textContent=m}
+$('#autoBtn').onclick=async()=>{prevItems=JSON.parse(JSON.stringify(items));await detect();toast(t('t_refilled'),t('undo'),()=>{items=prevItems;drawItems()})};
+$('#tplYes').onclick=()=>{const t=LS.get(tplKey(),[]);prevItems=items;items=t.map(o=>{const it={...o,id:uid()};if(it.key&&(it.type==='text'||it.type==='field')&&it.key!=='custom')it.text=val(it.key)||it.text;if(it.type==='date')it.text=fmtDate(new Date());return it});$('#tplBanner').hidden=true;drawItems();toast(t('t_tpl'),t('undo'),()=>{items=prevItems;drawItems()})};
 $('#tplNo').onclick=()=>$('#tplBanner').hidden=true;
 
 
@@ -522,9 +530,9 @@ $('#tplNo').onclick=()=>$('#tplBanner').hidden=true;
 let tess=null,ocrPage=0;
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('script'));document.head.appendChild(s)})}
 async function getTess(){if(tess)return tess;if(!window.Tesseract)await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js');
-  tess=await Tesseract.createWorker('eng',1,{logger:m=>{if(m.status==='recognizing text'&&doc)$('#status').textContent=`사진 속 글자 읽는 중… ${ocrPage+1}/${doc.pages.length}쪽 ${Math.round(m.progress*100)}%`}});return tess}
+  tess=await Tesseract.createWorker('eng',1,{logger:m=>{if(m.status==='recognizing text'&&doc)$('#status').textContent=t('ocr_prog',{a:ocrPage+1,b:doc.pages.length,p:Math.round(m.progress*100)})}});return tess}
 async function ocrCands(i){doc.ocr=doc.ocr||{};if(doc.ocr[i])return doc.ocr[i];ocrPage=i;
-  $('#status').textContent=`사진 속 글자 읽는 중… ${i+1}/${doc.pages.length}쪽 (처음 한 번은 10초쯤 걸려요)`;
+  $('#status').textContent=t('ocr_start',{a:i+1,b:doc.pages.length});
   const P=doc.pages[i],sc=Math.min(3,2200/P.w),vp=P.page.getViewport({scale:sc}),cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;
   await P.page.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;
   const w=await getTess(),{data}=await w.recognize(cv),out=[];
@@ -546,7 +554,7 @@ function itemEl(it){const d=document.createElement('div');d.className='it '+it.t
   if(it.type==='text'||it.type==='field'){d.textContent=it.text;if(it.type==='field'&&!it.text)d.classList.add('empty');if(it.type==='field'&&it.field)d.title=it.field}
   else if(it.type==='check'){d.innerHTML=`<img src="${CHECK_SVG}" alt="">`}
   else if(sigs[it.type]){const i=new Image();i.src=sigs[it.type].data;i.alt='';d.appendChild(i)}
-  else d.innerHTML=`<div class="ph">${it.type==='sig'?'서명 자리':'이니셜'}</div>`;
+  else d.innerHTML=`<div class="ph">${t(it.type==='sig'?'ph_sig':'ph_ini')}</div>`;
   const h=document.createElement('i');h.className='hd';d.appendChild(h);place(d,it);return d}
 function drawItems(){if(!doc)return;doc.pages.forEach(P=>P.layer&&(P.layer.innerHTML=''));for(const it of items){if(it.hidden)continue;const P=doc.pages[it.page];if(P&&P.layer)P.layer.appendChild(itemEl(it))}renderSheet()}
 const byId=id=>items.find(i=>i.id===id), elOf=id=>document.querySelector(`.it[data-id="${id}"]`);
@@ -555,16 +563,16 @@ function refresh(it){const old=elOf(it.id);if(!old)return;const n=itemEl(it);old
 
 /* ---------- 선택 항목 시트 ---------- */
 let chipOpen=false;
-const MVB='<span class="mvg"><button data-mv="-1,0" aria-label="왼쪽으로">←</button><button data-mv="0,-1" aria-label="위로">↑</button><button data-mv="0,1" aria-label="아래로">↓</button><button data-mv="1,0" aria-label="오른쪽으로">→</button></span>';
+const mvb=()=>`<span class="mvg"><button data-mv="-1,0" aria-label="${t('al_left')}">←</button><button data-mv="0,-1" aria-label="${t('al_up')}">↑</button><button data-mv="0,1" aria-label="${t('al_down')}">↓</button><button data-mv="1,0" aria-label="${t('al_right')}">→</button></span>`;
 function renderSheet(){const sh=$('#sheet'),it=sel&&byId(sel);if(!it||$('#v-doc').hidden){sh.hidden=true;$('main').style.paddingBottom='';return}sh.hidden=false;
   const isTxt=it.type==='text'||it.type==='field';
   let chips='';if(isTxt){const seen=new Set(),grp=(t,ks)=>{const c=ks.map(k=>[k,val(k)]).filter(([k,v])=>v&&!seen.has(v.trim().toLowerCase())&&seen.add(v.trim().toLowerCase()));
-      return c.length?`<div class="cg"><div class="cgb">${c.map(([k,v])=>`<button data-chip="${esc(k)}"${it.key===k?' class="on"':''}><small>${esc(SHORT[k]||keyLabel(k))}</small>${esc(v)}</button>`).join('')}</div></div>`:''};
-    chips=CGROUPS.map(([t,ks])=>grp(t,ks)).join('')+grp('직접 추가',custom.map(c=>'c:'+c.id))}
-  const ph=it.type==='field'&&it.field?esc(it.field):'넣을 글자',inp=it.multi?`<textarea id="txt" rows="2" placeholder="${ph}">${esc(it.text)}</textarea>`:`<input id="txt" value="${esc(it.text)}" placeholder="${ph}" autocomplete="off">`;
-  $('#sheetIn').innerHTML=isTxt?`<div class="srow">${inp}<button class="pri" data-done>완료</button></div><div class="sbtn">${it.type!=='field'?MVB:''}<button data-sz="-1" aria-label="글자 작게">가−</button><button data-sz="1" aria-label="글자 크게">가+</button>${it.type==='text'?'<button class="del" data-rm>삭제</button>':'<button data-clr>비우기</button>'}</div>
-    ${chips?`<button class="more" data-more aria-expanded="${chipOpen}">${chipOpen?'내 정보 접기 ▴':'내 정보에서 고르기 ▾'}</button>${chipOpen?'<div class="chipbox">'+chips+'</div>':''}`:''}`
-   :`<div class="srow"><span class="hint grow">화살표나 끌어서 옮기기</span><button class="pri" data-done>완료</button></div><div class="sbtn">${MVB}<button data-sz="-1">작게</button><button data-sz="1">크게</button><button class="del" data-rm>삭제</button></div>`;
+      return c.length?`<div class="cg"><div class="cgb">${c.map(([k,v])=>`<button data-chip="${esc(k)}"${it.key===k?' class="on"':''}><small>${esc(keyLabel(k))}</small>${esc(v)}</button>`).join('')}</div></div>`:''};
+    chips=CGROUPS.map(([t,ks])=>grp(t,ks)).join('')+grp('',custom.map(c=>'c:'+c.id))}
+  const ph=it.type==='field'&&it.field?esc(it.field):t('ph_txt'),inp=it.multi?`<textarea id="txt" rows="2" placeholder="${ph}">${esc(it.text)}</textarea>`:`<input id="txt" value="${esc(it.text)}" placeholder="${ph}" autocomplete="off">`;
+  $('#sheetIn').innerHTML=isTxt?`<div class="srow">${inp}<button class="pri" data-done>${t('b_done')}</button></div><div class="sbtn">${it.type!=='field'?mvb():''}<button data-sz="-1" aria-label="${t('al_tsm')}">${t('b_tsm')}</button><button data-sz="1" aria-label="${t('al_tlg')}">${t('b_tlg')}</button>${it.type==='text'?`<button class="del" data-rm>${t('b_del')}</button>`:`<button data-clr>${t('b_clr')}</button>`}</div>
+    ${chips?`<button class="more" data-more aria-expanded="${chipOpen}">${t(chipOpen?'more_open':'more_closed')}</button>${chipOpen?'<div class="chipbox">'+chips+'</div>':''}`:''}`
+   :`<div class="srow"><span class="hint grow">${t('img_hint')}</span><button class="pri" data-done>${t('b_done')}</button></div><div class="sbtn">${mvb()}<button data-sz="-1" aria-label="${t('al_tsm')}">${t('b_smaller')}</button><button data-sz="1" aria-label="${t('al_tlg')}">${t('b_bigger')}</button><button class="del" data-rm>${t('b_del')}</button></div>`;fitButtons();
   requestAnimationFrame(()=>{const h=sh.offsetHeight;$('main').style.paddingBottom=(h+40)+'px';const el=elOf(sel);if(!el)return;const r=el.getBoundingClientRect(),lim=innerHeight-h-16;if(r.bottom>lim)scrollBy({top:r.bottom-lim+24,behavior:'smooth'})})}
 $('#sheetIn').addEventListener('input',e=>{if(e.target.id!=='txt')return;const it=byId(sel);it.text=e.target.value;it.key=null;const el=elOf(it.id);if(el){el.firstChild&&el.firstChild.nodeType===3?el.firstChild.nodeValue=it.text:el.prepend(document.createTextNode(it.text));el.classList.toggle('empty',it.type==='field'&&!it.text)}});
 function moveBy(it,mv,st){const [dx,dy]=mv.split(',').map(Number),P=doc.pages[it.page];it.x=Math.max(-5,Math.min(P.w-5,it.x+dx*st));it.y=Math.max(-5,Math.min(P.h-5,it.y+dy*st));const el=elOf(it.id);if(el)place(el,it)}
@@ -594,11 +602,11 @@ $('#pages').addEventListener('pointerdown',e=>{const el=e.target.closest('.it');
 $('#pages').addEventListener('click',e=>{if(e.target.closest('.it')){const it=byId(e.target.closest('.it').dataset.id);if(it&&(it.type==='text'||it.type==='field')){const t=$('#txt');if(t&&it.type==='field'&&!it.text)t.focus()}return}
   const pg=e.target.closest('.pg');if(!pg)return;if(mode==='select'){select(null);return}
   const i=+pg.dataset.i,P=doc.pages[i],r=pg.getBoundingClientRect(),x=(e.clientX-r.left)/P.scale,y=(e.clientY-r.top)/P.scale;let it;
-  if(mode==='sig'||mode==='ini'){it=sigItem(mode,i,0,0,mode==='sig'?30:20);it.x=x-it.w/2;it.y=y-it.h/2;if(!sigs[mode])toast('저장된 '+(mode==='sig'?'서명':'이니셜')+'이 없어요. 서명 탭에서 먼저 만들어 주세요')}
+  if(mode==='sig'||mode==='ini'){it=sigItem(mode,i,0,0,mode==='sig'?30:20);it.x=x-it.w/2;it.y=y-it.h/2;if(!sigs[mode])toast(t(mode==='sig'?'t_nosaved_sig':'t_nosaved_ini'))}
   else if(mode==='check')it={id:uid(),page:i,type:'check',x:x-6,y:y-6,w:12,h:12};
   else{const size=11;it={id:uid(),page:i,type:'text',key:mode==='date'?'date':null,text:mode==='date'?fmtDate(new Date()):'',size,x,y:y-size*0.6}}
   items.push(it);$('#toast').hidden=true;setMode('select');sel=it.id;drawItems();if(it.type==='text'&&!it.text)setTimeout(()=>$('#txt')&&$('#txt').focus(),50)});
-function setMode(m){mode=m;$$('.mode').forEach(b=>b.classList.toggle('on',b.dataset.m===m));$('#pages').classList.toggle('placing',m!=='select');if(m!=='select'){select(null);toast('넣을 곳을 눌러주세요',null,null,true)}}
+function setMode(m){mode=m;$$('.mode').forEach(b=>b.classList.toggle('on',b.dataset.m===m));$('#pages').classList.toggle('placing',m!=='select');if(m!=='select'){select(null);toast(t('t_tap'),null,null,true)}}
 $$('.mode').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
 {let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(doc&&!$('#v-doc').hidden){const w=Math.min($('#pages').clientWidth,940);if(Math.abs(w-doc.renderedW)>40)renderPages()}},350)})}
 
@@ -621,27 +629,36 @@ async function buildPdf(){const {PDFDocument,StandardFonts,rgb,PDFTextField}=PDF
     else if(it.text){try{f&&f.setText&&f.setText(undefined)}catch(e){}await drawTxt(pages[it.page],P,it,it.text,it.x+2,it.y+(it.h-it.size)/2,it.size)}}
   if(form){try{form.updateFieldAppearances(font)}catch(e){}if(set.flatten)try{form.flatten()}catch(e){}}
   return out.save()}
-$('#saveBtn').onclick=async()=>{const b=$('#saveBtn'),lbl=b.innerHTML;b.disabled=true;b.textContent='만드는 중…';
+$('#saveBtn').onclick=async()=>{const b=$('#saveBtn'),lbl=b.innerHTML;b.disabled=true;b.textContent=t('making');
   try{const bytes=await buildPdf(),fname=doc.name.replace(/\.pdf$/i,'')+'_signed.pdf',blob=new Blob([bytes],{type:'application/pdf'});
     LS.set(tplKey(),items.map(({id,...r})=>r));
     const file=new File([blob],fname,{type:'application/pdf'}),mobile=matchMedia('(pointer:coarse)').matches;
-    if(mobile&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:fname});toast('완성했어요');return}catch(e){if(e.name==='AbortError')return}}
-    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fname;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000);toast('“'+fname+'” 저장했어요')}
-  catch(err){console.error(err);toast('PDF를 만들지 못했어요: '+(err.message||err))}
+    if(mobile&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:fname});toast(t('t_done'));return}catch(e){if(e.name==='AbortError')return}}
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fname;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000);toast(t('t_savedfile',{f:fname}))}
+  catch(err){console.error(err);toast(t('t_mkfail2',{e:err.message||err}))}
   finally{b.disabled=false;b.innerHTML=lbl}};
 document.addEventListener('keydown',e=>{if(!sel||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;const it=byId(sel);if(!it)return;
   if((e.key==='Delete'||e.key==='Backspace')&&it.type!=='field'){items=items.filter(i=>i!==it);select(null);drawItems();e.preventDefault()}
   const mv={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(mv&&it.type!=='field'){const st=e.shiftKey?5:0.5;it.x+=mv[0]*st;it.y+=mv[1]*st;place(elOf(it.id),it);e.preventDefault()}
   if(e.key==='Escape')select(null)});
 
+/* ---------- 언어 적용 ---------- */
+function applyLang(){document.documentElement.lang=LANG;
+  $$('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));$$('[data-th]').forEach(e=>e.innerHTML=t(e.dataset.th));
+  $$('[data-tal]').forEach(e=>{e.setAttribute('aria-label',t(e.dataset.tal));if(e.hasAttribute('title'))e.title=t(e.dataset.tal)});
+  $('#langBtn').textContent=LANG==='ko'?'EN':'한';$('#langSel').value=LANG;$('#dropHint').textContent=t(matchMedia('(pointer:coarse)').matches?'drop_touch':'drop_desk');
+  renderProfile();renderSigs();renderChecklist();if(doc){setStatus();drawItems()}if(scans.length)renderScans();fitButtons()}
+function setLang(l){LANG=l;LS.set('ps_lang',l);applyLang()}
+$('#langBtn').onclick=()=>setLang(LANG==='ko'?'en':'ko');$('#langSel').onchange=e=>setLang(e.target.value);
+window.addEventListener('resize',()=>{clearTimeout(window.__fbt);window.__fbt=setTimeout(fitButtons,150)});
 /* ---------- 서류 닫기 ---------- */
-function showDoc(on){$('#emptyDoc').hidden=on;$('#docArea').hidden=!on;$('#tools').hidden=!on}
+function showDoc(on){$('#emptyDoc').hidden=on;$('#docArea').hidden=!on;$('#tools').hidden=!on;fitButtons()}
 $('#closeBtn').onclick=()=>{if(!doc)return;const saved={doc,items};doc=null;items=[];sel=null;mode='select';$$('.mode').forEach(b=>b.classList.toggle('on',b.dataset.m==='select'));$('#pages').classList.remove('placing');
   $('#pages').innerHTML='';$('#sheet').hidden=true;$('#tplBanner').hidden=true;$('#status').textContent='';showDoc(false);renderChecklist();
-  toast('서류를 취소했어요','다시 열기',async()=>{doc=saved.doc;items=saved.items;showDoc(true);await renderPages();setStatus()})};
+  toast(t('t_cancelled'),t('reopen'),async()=>{doc=saved.doc;items=saved.items;showDoc(true);await renderPages();setStatus()})};
 $('#ver').textContent=APP_VERSION;$('#ver2').textContent=APP_VERSION;
 {const fs=LS.get('ps_fold',{});$$('.fold').forEach(d=>{if(fs[d.dataset.fold]===0)d.open=false;d.addEventListener('toggle',()=>{const f=LS.get('ps_fold',{});f[d.dataset.fold]=d.open?1:0;LS.set('ps_fold',f)})})}
-renderProfile();renderSigs();renderChecklist();
+applyLang();
 }
 </script>
 </body>
