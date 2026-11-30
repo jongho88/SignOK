@@ -277,12 +277,12 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const uid=()=>Math.random().toString(36).slice(2,9);
 if(window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
-const DEF=[['name','이름 (Full name)','Jane Kim'],['first','이름 (First name)','Jane'],['last','성 (Last name)','Kim'],['company','회사·상호','ABC Company'],['title','직함 (Title)','Owner'],['address','주소 (Street)','498 Inman Ave'],['city','도시 (City)','Colonia'],['state','주 (State)','NJ'],['zip','우편번호 (ZIP)','07067'],['phone','전화','732-555-0100'],['fax','팩스',''],['email','이메일','name@example.com'],['dob','생년월일','01/01/1980']];
+const DEF=[['name','이름 (Full name)','Jane Kim'],['first','이름 (First name)','Jane'],['last','성 (Last name)','Kim'],['company','회사·상호','ABC Company'],['title','직함 (Title)','Owner'],['address','주소 (Street)','123 Main St'],['city','도시 (City)','Springfield'],['state','주 (State)','IL'],['zip','우편번호 (ZIP)','62701'],['phone','전화','555-123-4567'],['fax','팩스',''],['email','이메일','name@example.com'],['dob','생년월일','01/01/1980']];
 const KLABEL={date:'오늘 날짜',sig:'서명',ini:'이니셜'};DEF.forEach(d=>KLABEL[d[0]]=d[1]);
 const RULES=[['ini',/initial|이니셜/i],['dob',/birth|\bdob\b|생년월일/i],['date',/\bdate\b|날짜|일자|작성일/i],['sig',/\bsign|서명|싸인/i],['email',/e-?mail|이메일/i],['fax',/\bfax\b|팩스/i],['phone',/phone|\btel\b|mobile|\bcell|전화|연락처/i],['company',/company|business|organi[sz]ation|employer|\bfirm\b|회사|상호|업체/i],['zip',/\bzip|postal|우편/i],['city',/\bcity\b|도시/i],['state',/\bstate\b/i],['title',/\btitle\b|position|직함|직위/i],['address',/address|street|주소/i],['first',/first\s*name|given\s*name/i],['last',/last\s*name|surname|family\s*name/i],['name',/name|성명|이름/i]];
 
 let profile=LS.get('ps_profile',{}), custom=LS.get('ps_custom',[]), sigs=LS.get('ps_sigs',{}), set=LS.get('ps_set',{datefmt:'us',auto:1,flatten:0});
-const APP_VERSION='v1.3.21';
+const APP_VERSION='v1.3.22';
 let doc=null, items=[], sel=null, mode='select', prevItems=null;
 
 function toast(msg,actLabel,act){const t=$('#toast');t.innerHTML='<span></span>';t.firstChild.textContent=msg;if(actLabel){const b=document.createElement('button');b.textContent=actLabel;b.onclick=()=>{t.hidden=true;act()};t.appendChild(b)}t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,actLabel?6000:2800)}
