@@ -59,7 +59,8 @@ main{max-width:980px;margin:0 auto;padding:18px max(3vw,12px) 160px}
 .it.on .hd{display:block}
 .it.field .hd{display:none!important}
 .empty-state{background:var(--bg);border-radius:18px;padding:clamp(22px,4vw,44px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center}
-.empty-state h1{font-size:clamp(30px,5vw,44px);line-height:1.1;margin:0 0 12px;text-wrap:balance}
+.empty-state h1{font-size:clamp(23px,5vw,44px);line-height:1.2;margin:0 0 12px;word-break:keep-all}
+.empty-state{word-break:keep-all}
 .empty-state p{color:var(--mute);margin:0 0 18px;max-width:34em;font-size:14px;line-height:1.6}
 .drop{border:2px dashed var(--line);border-radius:16px;padding:10px;transition:.15s}
 .drop.over{border-color:var(--pen);background:var(--penbg)}
@@ -276,7 +277,7 @@ const KLABEL={date:'오늘 날짜',sig:'서명',ini:'이니셜'};DEF.forEach(d=>
 const RULES=[['ini',/initial|이니셜/i],['dob',/birth|\bdob\b|생년월일/i],['date',/\bdate\b|날짜|일자|작성일/i],['sig',/\bsign|서명|싸인/i],['email',/e-?mail|이메일/i],['fax',/\bfax\b|팩스/i],['phone',/phone|\btel\b|mobile|\bcell|전화|연락처/i],['company',/company|business|organi[sz]ation|employer|\bfirm\b|회사|상호|업체/i],['zip',/\bzip|postal|우편/i],['city',/\bcity\b|도시/i],['state',/\bstate\b/i],['title',/\btitle\b|position|직함|직위/i],['address',/address|street|주소/i],['first',/first\s*name|given\s*name/i],['last',/last\s*name|surname|family\s*name/i],['name',/name|성명|이름/i]];
 
 let profile=LS.get('ps_profile',{}), custom=LS.get('ps_custom',[]), sigs=LS.get('ps_sigs',{}), set=LS.get('ps_set',{datefmt:'us',auto:1,flatten:0});
-const APP_VERSION='v1.3.15';
+const APP_VERSION='v1.3.16';
 let doc=null, items=[], sel=null, mode='select', prevItems=null;
 
 function toast(msg,actLabel,act){const t=$('#toast');t.innerHTML='<span></span>';t.firstChild.textContent=msg;if(actLabel){const b=document.createElement('button');b.textContent=actLabel;b.onclick=()=>{t.hidden=true;act()};t.appendChild(b)}t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,actLabel?6000:2800)}
