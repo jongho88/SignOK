@@ -151,7 +151,7 @@ input,select,textarea{font-size:16px;font-family:inherit;color:var(--ink);backgr
 .scanbar{position:sticky;bottom:-18px;background:var(--bg);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0 0;padding:10px 0 2px}
 .scanbar button{min-height:42px;padding:4px 2px;font-size:13px;justify-content:center;white-space:nowrap}
 @media(max-width:600px){.scans{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.scan{padding:6px;gap:4px}.scan b{display:none}.scan .row{gap:3px}.scan button{flex:1;min-width:0;min-height:34px;padding:2px 0;font-size:13px;justify-content:center}.scanbar .lg{display:none}}
-@media(prefers-reduced-motion:no-preference){.it.on{transition:outline-color .2s}.sigline{stroke-dasharray:420;stroke-dashoffset:420;animation:draw 2.2s .3s ease forwards}@keyframes draw{to{stroke-dashoffset:0}}}
+@media(prefers-reduced-motion:no-preference){.it.on{transition:outline-color .2s}}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
@@ -198,19 +198,42 @@ input,select,textarea{font-size:16px;font-family:inherit;color:var(--ink);backgr
         <ul class="check" id="checklist"></ul>
       </div>
       <div class="drop" id="drop">
-        <svg viewBox="0 0 320 300" role="img" data-tal="al_illus" aria-label="서명이 들어간 서류">
-          <rect x="62" y="22" width="200" height="262" rx="8" fill="#0002" transform="translate(6 6)"/>
-          <rect x="62" y="22" width="200" height="262" rx="8" fill="#fff" stroke="#d5dbe5"/>
-          <rect x="62" y="22" width="200" height="6" rx="3" fill="#1f4fd1"/>
-          <g fill="#c6cdd9"><rect x="82" y="48" width="110" height="8" rx="4"/><rect x="82" y="66" width="150" height="6" rx="3"/><rect x="82" y="78" width="138" height="6" rx="3"/></g>
-          <g font-family="Helvetica,Arial" font-size="10" fill="#5d6677">
-            <text x="82" y="112">Name:</text><text x="82" y="140">Phone:</text><text x="82" y="168">Date:</text><text x="82" y="232">Signature:</text>
+        <svg id="heroSvg" viewBox="0 0 320 300" role="img" data-tal="al_illus" aria-label="서명이 들어간 서류">
+          <defs>
+            <clipPath id="cpName"><rect x="120" y="99" height="16" width="0"><animate attributeName="width" dur="7s" repeatCount="indefinite" values="0;0;72;72" keyTimes="0.000;0.129;0.200;1.000"/></rect></clipPath>
+            <clipPath id="cpPhone"><rect x="122" y="127" height="16" width="0"><animate attributeName="width" dur="7s" repeatCount="indefinite" values="0;0;92;92" keyTimes="0.000;0.229;0.314;1.000"/></rect></clipPath>
+            <clipPath id="cpDate"><rect x="114" y="155" height="16" width="0"><animate attributeName="width" dur="7s" repeatCount="indefinite" values="0;0;76;76" keyTimes="0.000;0.343;0.414;1.000"/></rect></clipPath>
+          </defs>
+          <g>
+            <animate attributeName="opacity" dur="7s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0.000;0.086;0.886;0.971;1.000"/>
+            <animateTransform attributeName="transform" type="translate" dur="7s" repeatCount="indefinite" values="0 22;0 0;0 0;0 -8;0 -8" keyTimes="0.000;0.086;0.886;0.971;1.000" calcMode="spline" keySplines="0.2 0.8 0.2 1;0 0 1 1;0.4 0 1 1;0 0 1 1"/>
+            <rect x="62" y="22" width="200" height="262" rx="8" fill="#0002" transform="translate(6 6)"/>
+            <rect x="62" y="22" width="200" height="262" rx="8" fill="#fff" stroke="#d5dbe5"/>
+            <rect x="62" y="22" width="200" height="6" rx="3" fill="#1f4fd1"/>
+            <g fill="#c6cdd9"><rect x="82" y="48" width="110" height="8" rx="4"/><rect x="82" y="66" width="150" height="6" rx="3"/><rect x="82" y="78" width="138" height="6" rx="3"/></g>
+            <g fill="#1f4fd1">
+              <rect x="118" y="100" width="70" height="15" rx="2" opacity="0"><animate attributeName="opacity" dur="7s" repeatCount="indefinite" values="0;0;.22;.08;.08" keyTimes="0.000;0.121;0.143;0.257;1.000"/></rect>
+              <rect x="120" y="128" width="88" height="15" rx="2" opacity="0"><animate attributeName="opacity" dur="7s" repeatCount="indefinite" values="0;0;.22;.08;.08" keyTimes="0.000;0.221;0.243;0.357;1.000"/></rect>
+              <rect x="112" y="156" width="72" height="15" rx="2" opacity="0"><animate attributeName="opacity" dur="7s" repeatCount="indefinite" values="0;0;.22;.08;.08" keyTimes="0.000;0.336;0.357;0.471;1.000"/></rect>
+            </g>
+            <g font-family="Helvetica,Arial" font-size="10" fill="#5d6677">
+              <text x="82" y="112">Name:</text><text x="82" y="140">Phone:</text><text x="82" y="168">Date:</text><text x="82" y="232">Signature:</text>
+            </g>
+            <g stroke="#c6cdd9"><path d="M118 114h120M120 142h118M112 170h126M136 236h102"/></g>
+            <g font-family="Helvetica,Arial" font-size="11" fill="#151b27">
+              <text x="122" y="111" clip-path="url(#cpName)">Jane Kim</text>
+              <text x="124" y="139" clip-path="url(#cpPhone)">555-123-4567</text>
+              <text x="116" y="167" clip-path="url(#cpDate)">11/29/2026</text>
+            </g>
+            <path d="M140 230c8-22 14-24 12-6s-4 14 6-2 12-14 10 2 8 6 16-6 10-4 12 2 10 2 18-4" fill="none" stroke="#1f4fd1" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="160" stroke-dashoffset="160"><animate attributeName="stroke-dashoffset" dur="7s" repeatCount="indefinite" values="160;160;0;0" keyTimes="0.000;0.457;0.643;1.000" calcMode="spline" keySplines="0 0 1 1;0.45 0.05 0.55 0.95;0 0 1 1"/></path>
+            <g transform="translate(262 250)">
+              <g opacity="0">
+                <animate attributeName="opacity" dur="7s" repeatCount="indefinite" values="0;0;1;1" keyTimes="0.000;0.671;0.700;1.000"/>
+                <animateTransform attributeName="transform" type="scale" dur="7s" repeatCount="indefinite" values="0.2;0.2;1.18;1;1" keyTimes="0.000;0.671;0.707;0.736;1.000"/>
+                <circle r="22" fill="#1f4fd1"/><path d="M-10 0l7 7 13-14" stroke="#fff" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+              </g>
+            </g>
           </g>
-          <g stroke="#c6cdd9"><path d="M118 114h120M120 142h118M112 170h126M136 236h102"/></g>
-          <g font-family="Helvetica,Arial" font-size="11" fill="#151b27"><text x="122" y="111">Jane Kim</text><text x="124" y="139">555-123-4567</text><text x="116" y="167">11/29/2026</text></g>
-          <rect x="118" y="100" width="62" height="14" rx="2" fill="#1f4fd11a"/>
-          <path class="sigline" d="M140 230c8-22 14-24 12-6s-4 14 6-2 12-14 10 2 8 6 16-6 10-4 12 2 10 2 18-4" fill="none" stroke="#1f4fd1" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-          <circle cx="262" cy="250" r="22" fill="#1f4fd1"/><path d="M252 250l7 7 13-14" stroke="#fff" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
         <p class="hint" id="dropHint" style="text-align:center;margin:6px 0 0">여기에 PDF를 끌어다 놓거나 눌러서 고르세요</p>
       </div>
@@ -323,7 +346,7 @@ const KLABEL={date:'오늘 날짜',sig:'서명',ini:'이니셜'};DEF.forEach(d=>
 const RULES=[['ini',/initial|이니셜/i],['dob',/birth|\bdob\b|생년월일/i],['date',/\bdate\b|날짜|일자|작성일/i],['sig',/\bsign|서명|싸인/i],['email',/e-?mail|이메일/i],['fax',/\bfax\b|팩스/i],['phone',/phone|\btel\b|mobile|\bcell|전화|연락처/i],['company',/company|business|organi[sz]ation|employer|\bfirm\b|회사|상호|업체/i],['zip',/\bzip|postal|우편/i],['city',/\bcity\b|도시/i],['state',/\bstate\b/i],['title',/\btitle\b|position|직함|직위/i],['address',/address|street|주소/i],['first',/first\s*name|given\s*name/i],['last',/last\s*name|surname|family\s*name/i],['name',/name|성명|이름/i]];
 
 let profile=LS.get('ps_profile',{}), custom=LS.get('ps_custom',[]), sigs=LS.get('ps_sigs',{}), set=LS.get('ps_set',{datefmt:'us',auto:1,flatten:0});
-const APP_VERSION='v1.6.3';
+const APP_VERSION='v1.6.4';
 let doc=null, items=[], sel=null, mode='select', prevItems=null;
 
 function toast(msg,actLabel,act,mid){const t=$('#toast');t.classList.toggle('mid',!!mid);t.innerHTML='<span></span>';t.firstChild.textContent=msg;if(actLabel){const b=document.createElement('button');b.textContent=actLabel;b.onclick=()=>{t.hidden=true;act()};t.appendChild(b)}t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,actLabel?6000:2800)}
@@ -653,6 +676,7 @@ function applyLang(){document.documentElement.lang=LANG;
 function setLang(l){LANG=l;LS.set('ps_lang',l);applyLang()}
 $('#langBtn').onclick=()=>setLang(LANG==='ko'?'en':'ko');$('#langSel').onchange=e=>setLang(e.target.value);
 window.addEventListener('resize',()=>{clearTimeout(window.__fbt);window.__fbt=setTimeout(fitButtons,150)});
+{const h=$('#heroSvg');if(h&&matchMedia('(prefers-reduced-motion: reduce)').matches&&h.pauseAnimations){h.pauseAnimations();h.setCurrentTime(5.6)}}
 /* ---------- 서류 닫기 ---------- */
 function showDoc(on){$('#emptyDoc').hidden=on;$('#docArea').hidden=!on;$('#tools').hidden=!on;fitButtons()}
 $('#closeBtn').onclick=()=>{if(!doc)return;const saved={doc,items};doc=null;items=[];sel=null;mode='select';$$('.mode').forEach(b=>b.classList.toggle('on',b.dataset.m==='select'));$('#pages').classList.remove('placing');
