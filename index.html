@@ -23,9 +23,9 @@ body{margin:0;background:var(--desk);color:var(--ink);font:16px/1.55 "IBM Plex S
 header{background:var(--bg);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
 .top{display:flex;align-items:center;gap:12px;padding:10px max(3vw,12px);flex-wrap:wrap}
 .logo{font-weight:700;font-size:19px;display:flex;align-items:center;gap:8px;margin-right:auto}
-.logo svg{width:26px;height:26px}
-.wm{font-size:21px;letter-spacing:-.01em}.wm1{color:var(--ink)}.wm2{color:var(--pen)}
-@media(max-width:600px){.top{gap:6px;padding:8px 10px;flex-wrap:nowrap}.logo{gap:6px}.logo svg{width:22px;height:22px}.wm{font-size:18px}.ver{font-size:10.5px}.tabs{padding:3px}.tabs button{padding:6px 9px;min-height:36px;font-size:14px}}
+.logo svg{width:30px;height:30px}
+.wm{font-size:25px;letter-spacing:-.01em}.wm1{color:var(--ink)}.wm2{color:var(--pen)}
+@media(max-width:600px){.top{gap:6px;padding:8px 10px;flex-wrap:nowrap}.logo{gap:6px}.logo svg{width:25px;height:25px}.wm{font-size:21px}.ver{font-size:10.5px}.tabs{padding:3px}.tabs button{padding:6px 8px;min-height:36px;font-size:14px}}
 .tabs{display:flex;gap:4px;background:var(--card);border-radius:12px;padding:4px}
 .tabs button{border:0;background:none;color:var(--mute);font-weight:600;font-size:15px;font-family:inherit;padding:8px 14px;border-radius:9px;min-height:40px;cursor:pointer}
 .tabs button.on{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px #0002}
@@ -64,7 +64,7 @@ main{max-width:980px;margin:0 auto;padding:18px max(3vw,12px) 160px}
 .empty-state h1{font-size:clamp(30px,5vw,44px);line-height:1.1;margin:0 0 12px;word-break:keep-all}
 .empty-state{word-break:keep-all}
 .empty-state p{color:var(--mute);margin:0 0 18px;max-width:34em;font-size:14px;line-height:1.6}
-.drop{border:2px dashed var(--line);border-radius:16px;padding:10px;transition:.15s}
+.drop{border:2px dashed var(--line);border-radius:16px;padding:10px;transition:.15s;cursor:pointer}
 .drop.over{border-color:var(--pen);background:var(--penbg)}
 .drop svg{width:100%;height:auto;display:block}
 .check{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:8px}
@@ -194,7 +194,7 @@ input,select,textarea{font-size:16px;font-family:inherit;color:var(--ink);backgr
           <path class="sigline" d="M140 230c8-22 14-24 12-6s-4 14 6-2 12-14 10 2 8 6 16-6 10-4 12 2 10 2 18-4" fill="none" stroke="#1f4fd1" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
           <circle cx="262" cy="250" r="22" fill="#1f4fd1"/><path d="M252 250l7 7 13-14" stroke="#fff" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
-        <p class="hint" style="text-align:center;margin:6px 0 0">여기에 PDF를 끌어다 놓아도 돼요</p>
+        <p class="hint" id="dropHint" style="text-align:center;margin:6px 0 0">여기에 PDF를 끌어다 놓거나 눌러서 고르세요</p>
       </div>
     </div>
     <div id="docArea" hidden>
@@ -288,7 +288,7 @@ const KLABEL={date:'오늘 날짜',sig:'서명',ini:'이니셜'};DEF.forEach(d=>
 const RULES=[['ini',/initial|이니셜/i],['dob',/birth|\bdob\b|생년월일/i],['date',/\bdate\b|날짜|일자|작성일/i],['sig',/\bsign|서명|싸인/i],['email',/e-?mail|이메일/i],['fax',/\bfax\b|팩스/i],['phone',/phone|\btel\b|mobile|\bcell|전화|연락처/i],['company',/company|business|organi[sz]ation|employer|\bfirm\b|회사|상호|업체/i],['zip',/\bzip|postal|우편/i],['city',/\bcity\b|도시/i],['state',/\bstate\b/i],['title',/\btitle\b|position|직함|직위/i],['address',/address|street|주소/i],['first',/first\s*name|given\s*name/i],['last',/last\s*name|surname|family\s*name/i],['name',/name|성명|이름/i]];
 
 let profile=LS.get('ps_profile',{}), custom=LS.get('ps_custom',[]), sigs=LS.get('ps_sigs',{}), set=LS.get('ps_set',{datefmt:'us',auto:1,flatten:0});
-const APP_VERSION='v1.4.2';
+const APP_VERSION='v1.4.3';
 let doc=null, items=[], sel=null, mode='select', prevItems=null;
 
 function toast(msg,actLabel,act){const t=$('#toast');t.innerHTML='<span></span>';t.firstChild.textContent=msg;if(actLabel){const b=document.createElement('button');b.textContent=actLabel;b.onclick=()=>{t.hidden=true;act()};t.appendChild(b)}t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,actLabel?6000:2800)}
@@ -349,7 +349,8 @@ function renderChecklist(){const n=DEF.filter(d=>profile[d[0]]).length+custom.fi
 $('#checklist').addEventListener('click',e=>{const g=e.target.dataset.go;if(g)showView(g)});
 
 /* ---------- PDF 열기 ---------- */
-$('#openBtn').onclick=$('#openBtn2').onclick=()=>$('#file').click();
+$('#openBtn').onclick=$('#openBtn2').onclick=$('#drop').onclick=()=>$('#file').click();
+if(matchMedia('(pointer:coarse)').matches)$('#dropHint').textContent='여기를 눌러 서류를 고르세요';
 $('#camBtn').onclick=$('#camBtn2').onclick=$('#scanCam').onclick=()=>$('#cam').click();
 $('#scanAdd').onclick=()=>$('#more').click();
 $('#file').onchange=e=>{handleFiles([...e.target.files]);e.target.value=''};
