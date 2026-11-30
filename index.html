@@ -90,7 +90,10 @@ input,select,textarea{font-size:16px;font-family:inherit;color:var(--ink);backgr
 .sheet .in{max-width:980px;margin:0 auto;display:grid;gap:8px}
 .srow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .srow>input,.srow>textarea{flex:1 1 200px;min-height:42px;padding:8px 10px}
-.sbtn{display:flex;gap:6px;margin-left:auto}
+.sbtn{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap;align-items:center}
+.mvg{display:flex;gap:3px;margin-right:4px}
+.mvg button{min-width:40px;padding:6px 0;justify-content:center;font-size:17px;background:var(--card)}
+@media(max-width:600px){.sbtn{gap:4px;margin-left:0}.sbtn button{padding:6px 9px}.mvg button{min-width:38px}}
 .sbtn button{min-height:42px;padding:6px 11px;font-size:14px}
 .more{min-height:36px;font-size:14px;padding:4px 12px;justify-self:start;background:var(--card)}
 .chipbox{display:grid;gap:8px;max-height:28vh;overflow-y:auto;padding-right:2px}
@@ -270,7 +273,7 @@ const KLABEL={date:'오늘 날짜',sig:'서명',ini:'이니셜'};DEF.forEach(d=>
 const RULES=[['ini',/initial|이니셜/i],['dob',/birth|\bdob\b|생년월일/i],['date',/\bdate\b|날짜|일자|작성일/i],['sig',/\bsign|서명|싸인/i],['email',/e-?mail|이메일/i],['fax',/\bfax\b|팩스/i],['phone',/phone|\btel\b|mobile|\bcell|전화|연락처/i],['company',/company|business|organi[sz]ation|employer|\bfirm\b|회사|상호|업체/i],['zip',/\bzip|postal|우편/i],['city',/\bcity\b|도시/i],['state',/\bstate\b/i],['title',/\btitle\b|position|직함|직위/i],['address',/address|street|주소/i],['first',/first\s*name|given\s*name/i],['last',/last\s*name|surname|family\s*name/i],['name',/name|성명|이름/i]];
 
 let profile=LS.get('ps_profile',{}), custom=LS.get('ps_custom',[]), sigs=LS.get('ps_sigs',{}), set=LS.get('ps_set',{datefmt:'us',auto:1,flatten:0});
-const APP_VERSION='v1.3.4';
+const APP_VERSION='v1.3.5';
 let doc=null, items=[], sel=null, mode='select', prevItems=null;
 
 function toast(msg,actLabel,act){const t=$('#toast');t.innerHTML='<span></span>';t.firstChild.textContent=msg;if(actLabel){const b=document.createElement('button');b.textContent=actLabel;b.onclick=()=>{t.hidden=true;act()};t.appendChild(b)}t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,actLabel?6000:2800)}
@@ -485,25 +488,30 @@ function refresh(it){const old=elOf(it.id);if(!old)return;const n=itemEl(it);old
 
 /* ---------- 선택 항목 시트 ---------- */
 let chipOpen=false;
+const MVB='<span class="mvg"><button data-mv="-1,0" aria-label="왼쪽으로">←</button><button data-mv="0,-1" aria-label="위로">↑</button><button data-mv="0,1" aria-label="아래로">↓</button><button data-mv="1,0" aria-label="오른쪽으로">→</button></span>';
 function renderSheet(){const sh=$('#sheet'),it=sel&&byId(sel);if(!it||$('#v-doc').hidden){sh.hidden=true;$('main').style.paddingBottom='';return}sh.hidden=false;
   const isTxt=it.type==='text'||it.type==='field';
   let chips='';if(isTxt){const seen=new Set(),grp=(t,ks)=>{const c=ks.map(k=>[k,val(k)]).filter(([k,v])=>v&&!seen.has(v.trim().toLowerCase())&&seen.add(v.trim().toLowerCase()));
       return c.length?`<div class="cg"><span class="cgl">${t}</span><div class="cgb">${c.map(([k,v])=>`<button data-chip="${esc(k)}"${it.key===k?' class="on"':''}><small>${esc(SHORT[k]||keyLabel(k))}</small>${esc(v)}</button>`).join('')}</div></div>`:''};
     chips=CGROUPS.map(([t,ks])=>grp(t,ks)).join('')+grp('직접 추가',custom.map(c=>'c:'+c.id))}
   const ph=it.type==='field'&&it.field?esc(it.field):'넣을 글자',inp=it.multi?`<textarea id="txt" rows="2" placeholder="${ph}">${esc(it.text)}</textarea>`:`<input id="txt" value="${esc(it.text)}" placeholder="${ph}" autocomplete="off">`;
-  $('#sheetIn').innerHTML=isTxt?`<div class="srow">${inp}<div class="sbtn"><button data-sz="-1" aria-label="글자 작게">가−</button><button data-sz="1" aria-label="글자 크게">가+</button>${it.type==='text'?'<button class="del" data-rm>삭제</button>':'<button data-clr>비우기</button>'}<button class="pri" data-done>완료</button></div></div>
+  $('#sheetIn').innerHTML=isTxt?`<div class="srow">${inp}<div class="sbtn">${it.type!=='field'?MVB:''}<button data-sz="-1" aria-label="글자 작게">가−</button><button data-sz="1" aria-label="글자 크게">가+</button>${it.type==='text'?'<button class="del" data-rm>삭제</button>':'<button data-clr>비우기</button>'}<button class="pri" data-done>완료</button></div></div>
     ${chips?`<button class="more" data-more aria-expanded="${chipOpen}">${chipOpen?'내 정보 접기 ▴':'내 정보에서 고르기 ▾'}</button>${chipOpen?'<div class="chipbox">'+chips+'</div>':''}`:''}`
-   :`<div class="srow"><span class="hint grow">끌어서 옮기고, 파란 점으로 크기 조절</span><div class="sbtn"><button data-sz="-1">작게</button><button data-sz="1">크게</button><button class="del" data-rm>삭제</button><button class="pri" data-done>완료</button></div></div>`;
+   :`<div class="srow"><span class="hint grow">화살표나 끌어서 옮기기</span><div class="sbtn">${it.type!=='field'?MVB:''}<button data-sz="-1">작게</button><button data-sz="1">크게</button><button class="del" data-rm>삭제</button><button class="pri" data-done>완료</button></div></div>`;
   requestAnimationFrame(()=>{const h=sh.offsetHeight;$('main').style.paddingBottom=(h+40)+'px';const el=elOf(sel);if(!el)return;const r=el.getBoundingClientRect(),lim=innerHeight-h-16;if(r.bottom>lim)scrollBy({top:r.bottom-lim+24,behavior:'smooth'})})}
 $('#sheetIn').addEventListener('input',e=>{if(e.target.id!=='txt')return;const it=byId(sel);it.text=e.target.value;it.key=null;const el=elOf(it.id);if(el){el.firstChild&&el.firstChild.nodeType===3?el.firstChild.nodeValue=it.text:el.prepend(document.createTextNode(it.text));el.classList.toggle('empty',it.type==='field'&&!it.text)}});
+function moveBy(it,mv,st){const [dx,dy]=mv.split(',').map(Number),P=doc.pages[it.page];it.x=Math.max(-5,Math.min(P.w-5,it.x+dx*st));it.y=Math.max(-5,Math.min(P.h-5,it.y+dy*st));const el=elOf(it.id);if(el)place(el,it)}
 function stepSize(it,d){if(it.type==='text'||it.type==='field')it.size=Math.max(5,Math.min(40,Math.round((it.size+d*0.5)*2)/2));else{const f=d>0?1.06:1/1.06;it.h*=f;it.w*=f}refresh(it)}
 {let rep=null,wait=null;const stop=()=>{clearTimeout(wait);clearInterval(rep);wait=rep=null};
- $('#sheetIn').addEventListener('pointerdown',e=>{const b=e.target.closest('button[data-sz]');if(!b)return;e.preventDefault();const it=byId(sel);if(!it)return;const d=+b.dataset.sz;stepSize(it,d);stop();wait=setTimeout(()=>{rep=setInterval(()=>stepSize(it,d),80)},380)});
+ $('#sheetIn').addEventListener('pointerdown',e=>{const b=e.target.closest('button[data-sz],button[data-mv]');if(!b)return;e.preventDefault();const it=byId(sel);if(!it)return;stop();
+   if(b.dataset.mv){const mv=b.dataset.mv;moveBy(it,mv,0.5);let n=0;wait=setTimeout(()=>{rep=setInterval(()=>moveBy(it,mv,++n>15?2:1),50)},350);return}
+   const d=+b.dataset.sz;stepSize(it,d);wait=setTimeout(()=>{rep=setInterval(()=>stepSize(it,d),80)},380)});
  ['pointerup','pointercancel','pointerleave'].forEach(t=>$('#sheetIn').addEventListener(t,stop))}
 $('#sheetIn').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const it=byId(sel);if(!it)return;
   if(b.hasAttribute('data-more')){chipOpen=!chipOpen;renderSheet();return}
   if(b.dataset.chip){it.key=b.dataset.chip;it.text=val(it.key);chipOpen=false;refresh(it);renderSheet()}
   else if(b.dataset.sz){if(e.detail===0)stepSize(it,+b.dataset.sz)}
+  else if(b.dataset.mv){if(e.detail===0)moveBy(it,b.dataset.mv,1)}
   else if(b.hasAttribute('data-rm')){items=items.filter(i=>i!==it);select(null);drawItems()}
   else if(b.hasAttribute('data-clr')){it.text='';it.key=null;refresh(it);renderSheet()}
   else if(b.hasAttribute('data-done'))select(null)});
