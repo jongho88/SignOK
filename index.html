@@ -140,7 +140,7 @@ input,select,textarea{font-size:16px;font-family:inherit;color:var(--ink);backgr
       <button id="openBtn2"><span class="lg">파일 </span>열기</button>
       <button id="camBtn2">사진<span class="lg"> 찍기</span></button>
       <button id="autoBtn">다시 채우기</button>
-      <button id="closeBtn" class="del">닫기</button>
+      <button id="closeBtn" class="del">취소</button>
       <span class="grow"></span>
       <button class="pri" id="saveBtn"><span class="lg">완성 PDF </span>저장</button>
     </div>
@@ -275,7 +275,7 @@ const KLABEL={date:'오늘 날짜',sig:'서명',ini:'이니셜'};DEF.forEach(d=>
 const RULES=[['ini',/initial|이니셜/i],['dob',/birth|\bdob\b|생년월일/i],['date',/\bdate\b|날짜|일자|작성일/i],['sig',/\bsign|서명|싸인/i],['email',/e-?mail|이메일/i],['fax',/\bfax\b|팩스/i],['phone',/phone|\btel\b|mobile|\bcell|전화|연락처/i],['company',/company|business|organi[sz]ation|employer|\bfirm\b|회사|상호|업체/i],['zip',/\bzip|postal|우편/i],['city',/\bcity\b|도시/i],['state',/\bstate\b/i],['title',/\btitle\b|position|직함|직위/i],['address',/address|street|주소/i],['first',/first\s*name|given\s*name/i],['last',/last\s*name|surname|family\s*name/i],['name',/name|성명|이름/i]];
 
 let profile=LS.get('ps_profile',{}), custom=LS.get('ps_custom',[]), sigs=LS.get('ps_sigs',{}), set=LS.get('ps_set',{datefmt:'us',auto:1,flatten:0});
-const APP_VERSION='v1.3.9';
+const APP_VERSION='v1.3.10';
 let doc=null, items=[], sel=null, mode='select', prevItems=null;
 
 function toast(msg,actLabel,act){const t=$('#toast');t.innerHTML='<span></span>';t.firstChild.textContent=msg;if(actLabel){const b=document.createElement('button');b.textContent=actLabel;b.onclick=()=>{t.hidden=true;act()};t.appendChild(b)}t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,actLabel?6000:2800)}
@@ -573,7 +573,7 @@ document.addEventListener('keydown',e=>{if(!sel||/INPUT|TEXTAREA|SELECT/.test(do
 function showDoc(on){$('#emptyDoc').hidden=on;$('#docArea').hidden=!on;$('#tools').hidden=!on}
 $('#closeBtn').onclick=()=>{if(!doc)return;const saved={doc,items};doc=null;items=[];sel=null;mode='select';$$('.mode').forEach(b=>b.classList.toggle('on',b.dataset.m==='select'));$('#pages').classList.remove('placing');
   $('#pages').innerHTML='';$('#sheet').hidden=true;$('#tplBanner').hidden=true;$('#status').textContent='';showDoc(false);renderChecklist();
-  toast('서류를 닫았어요. 저장하지 않은 내용은 버려져요','다시 열기',async()=>{doc=saved.doc;items=saved.items;showDoc(true);await renderPages();setStatus()})};
+  toast('서류를 취소했어요. 저장하지 않은 내용은 버려져요','다시 열기',async()=>{doc=saved.doc;items=saved.items;showDoc(true);await renderPages();setStatus()})};
 $('#ver').textContent=APP_VERSION;$('#ver2').textContent=APP_VERSION;
 renderProfile();renderSigs();renderChecklist();
 }
