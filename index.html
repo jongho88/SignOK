@@ -401,7 +401,7 @@ const KLABEL={date:'오늘 날짜',sig:'서명',ini:'이니셜'};DEF.forEach(d=>
 const RULES=[['ini',/initial|이니셜/i],['dob',/birth|\bdob\b|생년월일/i],['date',/\bdate\b|날짜|일자|작성일/i],['sig',/\bsign|서명|싸인/i],['email',/e-?mail|이메일/i],['fax',/\bfax\b|팩스/i],['phone',/phone|\btel\b|mobile|\bcell|전화|연락처/i],['company',/company|business|organi[sz]ation|employer|\bfirm\b|회사|상호|업체/i],['zip',/\bzip|postal|우편/i],['city',/\bcity\b|도시/i],['state',/\bstate\b/i],['title',/\btitle\b|position|직함|직위/i],['address',/address|street|주소/i],['first',/first\s*name|given\s*name/i],['last',/last\s*name|surname|family\s*name/i],['name',/name|성명|이름/i]];
 
 let profile=LS.get('ps_profile',{}), custom=LS.get('ps_custom',[]), sigs=LS.get('ps_sigs',{}), set=LS.get('ps_set',{datefmt:'us',auto:1,flatten:0});
-const APP_VERSION='v1.8.6';
+const APP_VERSION='v1.8.7';
 let doc=null, items=[], sel=null, mode='select', prevItems=null;
 
 function toast(msg,actLabel,act,mid){const t=$('#toast');t.classList.toggle('mid',!!mid);t.innerHTML='<span></span>';t.firstChild.textContent=msg;if(actLabel){const b=document.createElement('button');b.textContent=actLabel;b.onclick=()=>{t.hidden=true;act()};t.appendChild(b)}t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,actLabel?6000:2800)}
@@ -724,13 +724,15 @@ async function buildPdf(){const {PDFDocument,StandardFonts,rgb,PDFTextField}=PDF
 /* ---------- 저장: 파일 이름 정하기 → 새 파일로 저장 (원본은 그대로) ---------- */
 let saveJob=null;
 const baseName=()=>doc.name.replace(/\.pdf$/i,'').replace(/_signed(_\d+)?$/i,'')+'_signed';
-$('#saveBtn').onclick=()=>{if(!doc)return;sel&&select(null);$('#fname').value=LS.get('ps_fn:'+doc.name,baseName());$('#saveModal').hidden=false;
-  saveJob=buildPdf();saveJob.catch(()=>{});setTimeout(()=>{const f=$('#fname');f.focus();f.select()},60)};
-$('#saveCancel').onclick=()=>{$('#saveModal').hidden=true;saveJob=null};
+let saveTm=null;const startSave=()=>{clearTimeout(saveTm);if(!saveJob){saveJob=buildPdf();saveJob.catch(()=>{})}return saveJob};
+$('#saveBtn').onclick=()=>{if(!doc)return;sel&&select(null);const f=$('#fname');f.value=LS.get('ps_fn:'+doc.name,baseName());$('#saveModal').hidden=false;saveJob=null;
+  f.focus();try{f.setSelectionRange(0,f.value.length)}catch(e){}
+  clearTimeout(saveTm);saveTm=setTimeout(startSave,900)};
+$('#saveCancel').onclick=()=>{clearTimeout(saveTm);$('#fname').blur();$('#saveModal').hidden=true;saveJob=null};
 $('#fname').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#saveGo').click()}});
 $('#saveGo').onclick=async()=>{const b=$('#saveGo'),lbl=b.textContent;b.disabled=true;b.textContent=t('making');
   try{let nm=$('#fname').value.replace(/\.pdf$/i,'').replace(/[\\/:*?"<>|]+/g,' ').replace(/\s+/g,' ').trim()||baseName();const fname=nm+'.pdf';
-    const bytes=await saveJob,blob=new Blob([bytes],{type:'application/pdf'});
+    $('#fname').blur();const bytes=await startSave(),blob=new Blob([bytes],{type:'application/pdf'});
     LS.set(tplKey(),items.map(({id,...r})=>r));LS.set('ps_fn:'+doc.name,nm);
     const file=new File([blob],fname,{type:'application/pdf'}),mobile=matchMedia('(pointer:coarse)').matches;let ok=false;
     if(mobile&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:fname});ok=true}catch(e){if(e.name==='AbortError'){return}}}
