@@ -401,7 +401,7 @@ const KLABEL={date:'오늘 날짜',sig:'서명',ini:'이니셜'};DEF.forEach(d=>
 const RULES=[['ini',/initial|이니셜/i],['dob',/birth|\bdob\b|생년월일/i],['date',/\bdate\b|날짜|일자|작성일/i],['sig',/\bsign|서명|싸인/i],['email',/e-?mail|이메일/i],['fax',/\bfax\b|팩스/i],['phone',/phone|\btel\b|mobile|\bcell|전화|연락처/i],['company',/company|business|organi[sz]ation|employer|\bfirm\b|회사|상호|업체/i],['zip',/\bzip|postal|우편/i],['city',/\bcity\b|도시/i],['state',/\bstate\b/i],['title',/\btitle\b|position|직함|직위/i],['address',/address|street|주소/i],['first',/first\s*name|given\s*name/i],['last',/last\s*name|surname|family\s*name/i],['name',/name|성명|이름/i]];
 
 let profile=LS.get('ps_profile',{}), custom=LS.get('ps_custom',[]), sigs=LS.get('ps_sigs',{}), set=LS.get('ps_set',{datefmt:'us',auto:1,flatten:0});
-const APP_VERSION='v1.8.7';
+const APP_VERSION='v1.8.8';
 let doc=null, items=[], sel=null, mode='select', prevItems=null;
 
 function toast(msg,actLabel,act,mid){const t=$('#toast');t.classList.toggle('mid',!!mid);t.innerHTML='<span></span>';t.firstChild.textContent=msg;if(actLabel){const b=document.createElement('button');b.textContent=actLabel;b.onclick=()=>{t.hidden=true;act()};t.appendChild(b)}t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,actLabel?6000:2800)}
@@ -571,9 +571,16 @@ async function renderPages(){const tok=++renderTok,wrap=$('#pages'),avail=Math.m
   doc.renderedW=avail;drawItems()}
 function sigItem(kind,page,x,y,h){const s=sigs[kind],r=s?s.w/s.h:(kind==='sig'?3.2:1.6);return {id:uid(),page,type:kind,key:kind,x,y,w:h*r,h}}
 
+/* 페이지의 대표 글자 크기 (본문에서 가장 많이 쓰인 크기) */
+function medianFs(list){if(!list.length)return null;list.sort((a,b)=>a[0]-b[0]);const tot=list.reduce((a,b)=>a+b[1],0);let acc=0;for(const [f,w] of list){acc+=w;if(acc>=tot/2)return f}return list[list.length-1][0]}
+async function pageText(P){if(P.tc!==undefined)return P.tc;try{P.tc=await P.page.getTextContent()}catch(e){P.tc=null}
+  const l=[];if(P.tc)for(const t of P.tc.items){const s=(t.str||'').replace(/\s+/g,'');if(s.length<2||!/[A-Za-z가-힣0-9]/.test(s))continue;const f=Math.hypot(t.transform[2],t.transform[3]);if(f>=5&&f<=30)l.push([Math.round(f*2)/2,s.length])}
+  P.fs=medianFs(l);return P.tc}
+const clampFs=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
 async function detect(fieldsOnly){
   const D=doc;items=[];let nField=0,nFilled=0,nFlat=0,usedOcr=false;
   for(let i=0;i<D.pages.length;i++){if(doc!==D)return;const P=D.pages[i];let anns=[];try{anns=await P.page.getAnnotations()}catch(e){}
+    await pageText(P);
     const ws=anns.filter(a=>a.subtype==='Widget'&&a.rect);
     for(const a of ws){const r=P.vp1.convertToViewportRectangle(a.rect),x=Math.min(r[0],r[2]),y=Math.min(r[1],r[3]),w=Math.abs(r[2]-r[0]),h=Math.abs(r[3]-r[1]);
       const label=(a.fieldName||'')+' '+(a.alternativeText||'');
@@ -582,17 +589,17 @@ async function detect(fieldsOnly){
       const k=matchKey(label);
       if(!fieldsOnly&&(k==='sig'||k==='ini')){const hh=Math.max(h,18)*1.25;items.push(sigItem(k,i,x+2,y+h-hh,hh));items.push({id:uid(),page:i,type:'field',field:a.fieldName,x,y,w,h,key:null,text:'',hidden:1});nFilled++;continue}
       const v=fieldsOnly?'':val(k);if(v)nFilled++;
-      items.push({id:uid(),page:i,type:'field',field:a.fieldName,x,y,w,h,key:k,text:v,multi:!!a.multiLine,size:Math.max(6,Math.min(h*0.62,12))})}
+      items.push({id:uid(),page:i,type:'field',field:a.fieldName,x,y,w,h,key:k,text:v,multi:!!a.multiLine,size:Math.round(clampFs(Math.min((P.fs||10)+1,h*0.8),6,18)*2)/2})}
     if(ws.length||fieldsOnly)continue;
     let cands=[];
-    try{const tc=await P.page.getTextContent();
+    try{const tc=P.tc;if(!tc)throw new Error('no text');
       for(const t of tc.items){const s=(t.str||'').trim();if(!s||s.length>34||s.split(/\s+/).length>5)continue;if(s.length>12&&!/[:_]\s*$/.test(s))continue;
         const fs=Math.hypot(t.transform[2],t.transform[3])||10,[vx,vy]=P.vp1.convertToViewportPoint(t.transform[4],t.transform[5]);cands.push({s,xEnd:vx+(t.width||fs*s.length*0.5),base:vy,fs})}
       if(set.ocr!==0&&tc.items.map(t=>t.str||'').join('').trim().length<15){usedOcr=true;cands=await ocrCands(i)}
     }catch(e){if(doc!==D)return;console.warn(e);if(usedOcr)toast(t('t_ocrfail'))}
     for(const c of cands){const k=matchKey(c.s.replace(/[:_]+$/,''));if(!k)continue;const x=c.xEnd+6;if(x>P.w-30)continue;
       if(k==='sig'||k==='ini'){const h=Math.max(c.fs*2.6,22);items.push(sigItem(k,i,x,c.base-h+c.fs*0.35,h));nFlat++;continue}
-      const v=val(k);if(!v)continue;const size=Math.min(Math.max(c.fs,8),12);items.push({id:uid(),page:i,type:'text',key:k,text:v,x,y:c.base-size*0.85,size});nFlat++}}
+      const v=val(k);if(!v)continue;const size=Math.round(clampFs(Math.max(c.fs,P.fs||c.fs)+1,8,18)*2)/2;items.push({id:uid(),page:i,type:'text',key:k,text:v,x,y:c.base-size*0.85,size});nFlat++}}
   if(doc!==D)return;doc.usedOcr=usedOcr;
   items.forEach(it=>{if(!it.hidden&&(it.type!=='field'||it.text))it.auto=1});doc.stat={nField,nFilled,nFlat};drawItems();setStatus();
 }
@@ -616,13 +623,14 @@ async function ocrCands(i){doc.ocr=doc.ocr||{};if(doc.ocr[i])return doc.ocr[i];o
   const P=doc.pages[i],sc=Math.min(3,2200/P.w),vp=P.page.getViewport({scale:sc}),cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;
   await P.page.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;
   const w=await getTess(),{data}=await w.recognize(cv),out=[];
+  {const l=[];for(const wd of (data.words||[])){const tx=(wd.text||'').trim();if(tx.length<2||!/[A-Za-z0-9]/.test(tx))continue;const hh=(wd.bbox.y1-wd.bbox.y0)/sc/0.72;if(hh>=5&&hh<=30)l.push([Math.round(hh*2)/2,tx.length])}const m=medianFs(l);if(m)P.fs=m}
   for(const ln of data.lines||[]){const ws=(ln.words||[]).filter(w=>w.text&&w.text.trim()),many=ws.length>6,bl=ln.baseline;
     for(let a=0;a<ws.length;a++){for(let n=Math.min(3,ws.length-a);n>=1;n--){const g=ws.slice(a,a+n),s=g.map(w=>w.text).join(' ').trim();
       const colon=/[:_]$/.test(s)||/^[:_]/.test((ws[a+n]&&ws[a+n].text)||'')||!ws[a+n];if(s.length>34||(many&&!colon)||(s.length>14&&!colon))continue;
       if(!matchKey(s.replace(/[:_]+$/,'')))continue;
       const last=g[g.length-1].bbox,h=Math.max(...g.map(w=>w.bbox.y1-w.bbox.y0));
       let base=Math.max(...g.map(w=>w.bbox.y1));if(bl&&bl.x1>bl.x0)base=bl.y0+(bl.y1-bl.y0)*((last.x1-bl.x0)/(bl.x1-bl.x0));
-      out.push({s,xEnd:last.x1/sc,base:base/sc,fs:Math.min(14,Math.max(7,h/sc/0.75))});a+=n-1;break}}}
+      out.push({s,xEnd:last.x1/sc,base:base/sc,fs:Math.min(20,Math.max(7,h/sc/0.72))});a+=n-1;break}}}
   doc.ocr[i]=out;return out}
 /* ---------- 확대·축소 (버튼 + 두 손가락) ---------- */
 async function setZoom(z,fx,fy){if(!doc)return;z=Math.max(1,Math.min(4,Math.round(z*100)/100));if(Math.abs(z-zoom)<0.01)return;
@@ -696,7 +704,7 @@ $('#pages').addEventListener('click',e=>{if(e.target.closest('.it')){const it=by
   const i=+pg.dataset.i,P=doc.pages[i],r=pg.getBoundingClientRect(),x=(e.clientX-r.left)/P.scale,y=(e.clientY-r.top)/P.scale;let it;
   if(mode==='sig'||mode==='ini'){it=sigItem(mode,i,0,0,mode==='sig'?30:20);it.x=x-it.w/2;it.y=y-it.h/2;if(!sigs[mode])toast(t(mode==='sig'?'t_nosaved_sig':'t_nosaved_ini'))}
   else if(mode==='check')it={id:uid(),page:i,type:'check',x:x-6,y:y-6,w:12,h:12};
-  else{const size=11;it={id:uid(),page:i,type:'text',key:mode==='date'?'date':null,text:mode==='date'?fmtDate(new Date()):'',size,x,y:y-size*0.6}}
+  else{const size=Math.round(clampFs((P.fs||10)+1,8,18)*2)/2;it={id:uid(),page:i,type:'text',key:mode==='date'?'date':null,text:mode==='date'?fmtDate(new Date()):'',size,x,y:y-size*0.6}}
   items.push(it);$('#toast').hidden=true;setMode('select');sel=it.id;drawItems();if(it.type==='text'&&!it.text)setTimeout(()=>$('#txt')&&$('#txt').focus(),50)});
 function setMode(m){mode=m;$$('.mode').forEach(b=>b.classList.toggle('on',b.dataset.m===m));$('#pages').classList.toggle('placing',m!=='select');if(m!=='select'){select(null);toast(t('t_tap'),null,null,true)}}
 $$('.mode').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
