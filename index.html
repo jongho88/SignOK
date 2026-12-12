@@ -401,7 +401,7 @@ const KLABEL={date:'오늘 날짜',sig:'서명',ini:'이니셜'};DEF.forEach(d=>
 const RULES=[['ini',/initial|이니셜/i],['dob',/birth|\bdob\b|생년월일/i],['date',/\bdate\b|날짜|일자|작성일/i],['sig',/\bsign|서명|싸인/i],['email',/e-?mail|이메일/i],['fax',/\bfax\b|팩스/i],['phone',/phone|\btel\b|mobile|\bcell|전화|연락처/i],['company',/company|business|organi[sz]ation|employer|\bfirm\b|회사|상호|업체/i],['zip',/\bzip|postal|우편/i],['city',/\bcity\b|도시/i],['state',/\bstate\b/i],['title',/\btitle\b|position|직함|직위/i],['address',/address|street|주소/i],['first',/first\s*name|given\s*name/i],['last',/last\s*name|surname|family\s*name/i],['name',/name|성명|이름/i]];
 
 let profile=LS.get('ps_profile',{}), custom=LS.get('ps_custom',[]), sigs=LS.get('ps_sigs',{}), set=LS.get('ps_set',{datefmt:'us',auto:1,flatten:0});
-const APP_VERSION='v1.8.8';
+const APP_VERSION='v1.9.0';
 let doc=null, items=[], sel=null, mode='select', prevItems=null;
 
 function toast(msg,actLabel,act,mid){const t=$('#toast');t.classList.toggle('mid',!!mid);t.innerHTML='<span></span>';t.firstChild.textContent=msg;if(actLabel){const b=document.createElement('button');b.textContent=actLabel;b.onclick=()=>{t.hidden=true;act()};t.appendChild(b)}t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,actLabel?6000:2800)}
@@ -591,15 +591,18 @@ async function detect(fieldsOnly){
       const v=fieldsOnly?'':val(k);if(v)nFilled++;
       items.push({id:uid(),page:i,type:'field',field:a.fieldName,x,y,w,h,key:k,text:v,multi:!!a.multiLine,size:Math.round(clampFs(Math.min((P.fs||10)+1,h*0.8),6,18)*2)/2})}
     if(ws.length||fieldsOnly)continue;
-    let cands=[];
+    let W=[],lines=[],isOcr=false;
     try{const tc=P.tc;if(!tc)throw new Error('no text');
-      for(const t of tc.items){const s=(t.str||'').trim();if(!s||s.length>34||s.split(/\s+/).length>5)continue;if(s.length>12&&!/[:_]\s*$/.test(s))continue;
-        const fs=Math.hypot(t.transform[2],t.transform[3])||10,[vx,vy]=P.vp1.convertToViewportPoint(t.transform[4],t.transform[5]);cands.push({s,xEnd:vx+(t.width||fs*s.length*0.5),base:vy,fs})}
-      if(set.ocr!==0&&tc.items.map(t=>t.str||'').join('').trim().length<15){usedOcr=true;cands=await ocrCands(i)}
+      for(const t of tc.items){const raw=t.str||'';if(!raw.trim())continue;const fs=Math.hypot(t.transform[2],t.transform[3])||10,[vx,vy]=P.vp1.convertToViewportPoint(t.transform[4],t.transform[5]),wd=t.width||fs*raw.length*0.5;
+        const m=raw.match(/_{3,}/);
+        if(m&&raw.slice(0,m.index).trim()){const r=m.index/raw.length,e=(m.index+m[0].length)/raw.length;W.push({s:raw.slice(0,m.index).trim(),x0:vx,x1:vx+wd*r,base:vy,fs});W.push({s:'___',x0:vx+wd*r,x1:vx+wd*e,base:vy,fs,under:true})}
+        else W.push({s:raw.trim(),x0:vx,x1:vx+wd,base:vy,fs,under:/^_{2,}$/.test(raw.trim())})}
+      lines=await pageLines(P);
+      if(set.ocr!==0&&tc.items.map(t=>t.str||'').join('').trim().length<15){usedOcr=true;isOcr=true;W=await ocrCands(i)}
     }catch(e){if(doc!==D)return;console.warn(e);if(usedOcr)toast(t('t_ocrfail'))}
-    for(const c of cands){const k=matchKey(c.s.replace(/[:_]+$/,''));if(!k)continue;const x=c.xEnd+6;if(x>P.w-30)continue;
-      if(k==='sig'||k==='ini'){const h=Math.max(c.fs*2.6,22);items.push(sigItem(k,i,x,c.base-h+c.fs*0.35,h));nFlat++;continue}
-      const v=val(k);if(!v)continue;const size=Math.round(clampFs(Math.max(c.fs,P.fs||c.fs)+1,8,18)*2)/2;items.push({id:uid(),page:i,type:'text',key:k,text:v,x,y:c.base-size*0.85,size});nFlat++}}
+    for(const c of findSpots(P,W,lines,isOcr)){const k=c.k;
+      if(k==='sig'||k==='ini'){let h=Math.max(c.fs*2.6,22);const it=sigItem(k,i,c.x,c.base-h+2,h);if(it.w>c.maxW){const f=c.maxW/it.w;it.w*=f;it.h*=f;it.y=c.base-it.h+2}items.push(it);nFlat++;continue}
+      const v=val(k);if(!v)continue;const size=Math.round(clampFs(Math.max(c.fs,P.fs||c.fs)+1,8,18)*2)/2;items.push({id:uid(),page:i,type:'text',key:k,text:v,x:c.x,y:c.base-size*0.85,size});nFlat++}}
   if(doc!==D)return;doc.usedOcr=usedOcr;
   items.forEach(it=>{if(!it.hidden&&(it.type!=='field'||it.text))it.auto=1});doc.stat={nField,nFilled,nFlat};drawItems();setStatus();
 }
@@ -622,16 +625,57 @@ async function ocrCands(i){doc.ocr=doc.ocr||{};if(doc.ocr[i])return doc.ocr[i];o
   $('#status').textContent=t('ocr_start',{a:i+1,b:doc.pages.length});
   const P=doc.pages[i],sc=Math.min(3,2200/P.w),vp=P.page.getViewport({scale:sc}),cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;
   await P.page.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;
-  const w=await getTess(),{data}=await w.recognize(cv),out=[];
+  const w=await getTess(),{data}=await w.recognize(cv),W=[];
   {const l=[];for(const wd of (data.words||[])){const tx=(wd.text||'').trim();if(tx.length<2||!/[A-Za-z0-9]/.test(tx))continue;const hh=(wd.bbox.y1-wd.bbox.y0)/sc/0.72;if(hh>=5&&hh<=30)l.push([Math.round(hh*2)/2,tx.length])}const m=medianFs(l);if(m)P.fs=m}
-  for(const ln of data.lines||[]){const ws=(ln.words||[]).filter(w=>w.text&&w.text.trim()),many=ws.length>6,bl=ln.baseline;
-    for(let a=0;a<ws.length;a++){for(let n=Math.min(3,ws.length-a);n>=1;n--){const g=ws.slice(a,a+n),s=g.map(w=>w.text).join(' ').trim();
-      const colon=/[:_]$/.test(s)||/^[:_]/.test((ws[a+n]&&ws[a+n].text)||'')||!ws[a+n];if(s.length>34||(many&&!colon)||(s.length>14&&!colon))continue;
-      if(!matchKey(s.replace(/[:_]+$/,'')))continue;
-      const last=g[g.length-1].bbox,h=Math.max(...g.map(w=>w.bbox.y1-w.bbox.y0));
-      let base=Math.max(...g.map(w=>w.bbox.y1));if(bl&&bl.x1>bl.x0)base=bl.y0+(bl.y1-bl.y0)*((last.x1-bl.x0)/(bl.x1-bl.x0));
-      out.push({s,xEnd:last.x1/sc,base:base/sc,fs:Math.min(20,Math.max(7,h/sc/0.72))});a+=n-1;break}}}
-  doc.ocr[i]=out;return out}
+  for(const ln of data.lines||[]){const bl=ln.baseline;
+    for(const wd of (ln.words||[])){const tx=(wd.text||'').trim();if(!tx)continue;const bb=wd.bbox;let base=bb.y1;
+      if(bl&&bl.x1>bl.x0)base=bl.y0+(bl.y1-bl.y0)*(((bb.x0+bb.x1)/2-bl.x0)/(bl.x1-bl.x0));
+      W.push({s:tx,x0:bb.x0/sc,x1:bb.x1/sc,base:base/sc,fs:Math.min(20,Math.max(7,(bb.y1-bb.y0)/sc/0.72)),under:/^_{2,}$/.test(tx)})}}
+  doc.ocr[i]=W;return W}
+/* 페이지의 가로줄(밑줄·서명줄) 찾기 — 벡터 선과 사각형 */
+async function pageLines(P){if(P.lines)return P.lines;const L=[];
+  try{const ol=await P.page.getOperatorList(),O=pdfjsLib.OPS;let ctm=[1,0,0,1,0,0];const st=[];
+    const mul=(m,n)=>[m[0]*n[0]+m[2]*n[1],m[1]*n[0]+m[3]*n[1],m[0]*n[2]+m[2]*n[3],m[1]*n[2]+m[3]*n[3],m[0]*n[4]+m[2]*n[5]+m[4],m[1]*n[4]+m[3]*n[5]+m[5]];
+    const ap=(x,y)=>[ctm[0]*x+ctm[2]*y+ctm[4],ctm[1]*x+ctm[3]*y+ctm[5]];
+    const add=(p,q,th)=>{if(Math.abs(p[1]-q[1])<=th&&Math.abs(p[0]-q[0])>=24)L.push([Math.min(p[0],q[0]),Math.max(p[0],q[0]),(p[1]+q[1])/2])};
+    for(let i=0;i<ol.fnArray.length&&L.length<800;i++){const fn=ol.fnArray[i],a=ol.argsArray[i];
+      if(fn===O.save)st.push(ctm.slice());else if(fn===O.restore)ctm=st.pop()||[1,0,0,1,0,0];else if(fn===O.transform)ctm=mul(ctm,a);
+      else if(fn===O.constructPath&&a&&a[0]){const ops=a[0],ar=a[1]||[];let k=0,cx=0,cy=0;
+        for(const op of ops){if(op===O.moveTo){cx=ar[k++];cy=ar[k++]}
+          else if(op===O.lineTo){const nx=ar[k++],ny=ar[k++];add(ap(cx,cy),ap(nx,ny),1.2);cx=nx;cy=ny}
+          else if(op===O.rectangle){const x=ar[k++],y=ar[k++],w=ar[k++],h=ar[k++],p=ap(x,y),q=ap(x+w,y+h);if(Math.abs(q[1]-p[1])<=2.5)add([p[0],(p[1]+q[1])/2],[q[0],(p[1]+q[1])/2],3)}
+          else if(op===O.curveTo)k+=6;else if(op===O.curveTo2||op===O.curveTo3)k+=4}}}
+  }catch(e){}
+  P.lines=L.map(([x0,x1,y])=>{const a=P.vp1.convertToViewportPoint(x0,y),b=P.vp1.convertToViewportPoint(x1,y);return {x0:Math.min(a[0],b[0]),x1:Math.max(a[0],b[0]),y:(a[1]+b[1])/2}});return P.lines}
+/* 글자 목록(W)과 줄(lines)로 라벨을 찾고, 주변을 확인해서 넣을 자리를 정함 */
+function findSpots(P,W,lines,isOcr){const out=[],used=new Set(),same=(a,b)=>Math.abs(a.base-b.base)<Math.max(a.fs,b.fs)*0.45;
+  W.sort((a,b)=>Math.abs(a.base-b.base)<2?a.x0-b.x0:a.base-b.base);
+  const allLines=lines.concat(W.filter(w=>w.under).map(w=>({x0:w.x0,x1:w.x1,y:w.base+1})));
+  for(let a=0;a<W.length;a++){if(used.has(a)||W[a].under)continue;let best=null;
+    for(let n=3;n>=1&&!best;n--){const g=[];let ok=true;for(let j=a;j<a+n;j++){const w=W[j];if(!w||w.under){ok=false;break}if(g.length){const p=g[g.length-1];if(!same(p,w)||w.x0-p.x1>p.fs*1.2||w.x0<p.x0){ok=false;break}}g.push(w)}
+      if(!ok)continue;const txt=g.map(w=>w.s).join(' ');if(txt.length>40)continue;const k=matchKey(txt.replace(/[:_.]+$/,''));if(k)best={g,txt,k,n}}
+    if(!best)continue;for(let j=a;j<a+best.n;j++)used.add(j);
+    if(/:[A-Za-z0-9]/.test(best.txt))continue;
+    const g=best.g,L={x0:g[0].x0,x1:g[g.length-1].x1,base:g[0].base,fs:Math.max(...g.map(w=>w.fs))};let k=best.k;const colon=/[:]\s*$/.test(best.txt);
+    // 1) 앞이나 위에 붙은 말까지 함께 읽기 (예: Company / Name → 회사명)
+    const left=W.find((w,j)=>!used.has(j)&&!w.under&&same(w,L)&&w.x1<=L.x0+1&&L.x0-w.x1<L.fs*1.2);
+    const above=W.find(w=>!w.under&&Math.abs(w.x0-L.x0)<L.fs*1.5&&L.base-w.base>L.fs*0.6&&L.base-w.base<L.fs*1.9&&w.s.length<=24&&!/[:.]$/.test(w.s));
+    let skip=false;for(const c of [left,above]){if(!c)continue;const k2=matchKey(c.s+' '+best.txt);if(k2&&k2!==k)k=k2;else if(c===left&&!/[:,(]$/.test(c.s)&&!colon&&/^[a-z]/.test(c.s))skip=true}
+    if(skip)continue;
+    // 2) 오른쪽: 밑줄이 있거나, 콜론 뒤에 충분한 빈 공간이 있어야 함
+    const rightText=W.filter(w=>!w.under&&same(w,L)&&w.x0>=L.x1-1).sort((p,q)=>p.x0-q.x0)[0];
+    const limit=rightText?rightText.x0:P.w-20,gap=limit-L.x1,need=(k==='sig'||k==='ini')?70:Math.max(45,L.fs*4.5);
+    const rl=allLines.filter(l=>Math.abs(l.y-L.base)<L.fs*0.8&&l.x1>L.x1+10&&l.x0>=L.x0&&l.x0-L.x1<L.fs*3&&l.x0<limit).sort((p,q)=>p.x0-q.x0)[0];
+    let spot=null;
+    if(rl&&rl.x1-Math.max(rl.x0,L.x1)>=Math.min(need,40))spot={x:Math.max(rl.x0,L.x1)+4,base:rl.y-2,maxW:rl.x1-Math.max(rl.x0,L.x1)-4};
+    else if(colon&&gap>=need)spot={x:L.x1+6,base:L.base,maxW:gap-10};
+    else if(isOcr&&!rightText&&gap>=L.fs*8&&best.txt.length<=14)spot={x:L.x1+6,base:L.base,maxW:gap-10};
+    // 3) 라벨이 줄 아래에 있는 경우 (줄 긋고 그 아래에 'Signature')
+    if(!spot&&/^(sig|ini|date|name|title)$/.test(k)){const up=allLines.filter(l=>l.y<L.base-L.fs*0.7&&L.base-l.y<L.fs*2.4&&l.x1-l.x0<=320&&l.x0<L.x1+4&&l.x1>L.x0-4).sort((p,q)=>q.y-p.y)[0];
+      const owned=up&&W.some(w=>!w.under&&Math.abs(w.base-up.y)<L.fs*1.1&&w.x1<=up.x0+2&&up.x0-w.x1<L.fs*3);
+      if(up&&!owned&&!W.some(w=>!w.under&&w.base<L.base-L.fs*0.6&&w.base>up.y+1&&w.x1>up.x0&&w.x0<up.x1))spot={x:up.x0+4,base:up.y-2,maxW:up.x1-up.x0-8,above:1}}
+    if(!spot||spot.maxW<20)continue;out.push({k,x:spot.x,base:spot.base,fs:L.fs,maxW:spot.maxW})}
+  return out}
 /* ---------- 확대·축소 (버튼 + 두 손가락) ---------- */
 async function setZoom(z,fx,fy){if(!doc)return;z=Math.max(1,Math.min(4,Math.round(z*100)/100));if(Math.abs(z-zoom)<0.01)return;
   const wrap=$('#pages'),r=wrap.getBoundingClientRect();if(fx==null){fx=r.left+wrap.clientWidth/2;fy=innerHeight/2}
