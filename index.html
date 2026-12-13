@@ -401,7 +401,7 @@ const KLABEL={date:'오늘 날짜',sig:'서명',ini:'이니셜'};DEF.forEach(d=>
 const RULES=[['ini',/initial|이니셜/i],['dob',/birth|\bdob\b|생년월일/i],['date',/\bdate\b|날짜|일자|작성일/i],['sig',/\bsign|서명|싸인/i],['email',/e-?mail|이메일/i],['fax',/\bfax\b|팩스/i],['phone',/phone|\btel\b|mobile|\bcell|전화|연락처/i],['company',/company|business|organi[sz]ation|employer|\bfirm\b|회사|상호|업체/i],['zip',/\bzip|postal|우편/i],['city',/\bcity\b|도시/i],['state',/\bstate\b/i],['title',/\btitle\b|position|직함|직위/i],['address',/address|street|주소/i],['first',/first\s*name|given\s*name/i],['last',/last\s*name|surname|family\s*name/i],['name',/name|성명|이름/i]];
 
 let profile=LS.get('ps_profile',{}), custom=LS.get('ps_custom',[]), sigs=LS.get('ps_sigs',{}), set=LS.get('ps_set',{datefmt:'us',auto:1,flatten:0});
-const APP_VERSION='v1.9.2';
+const APP_VERSION='v1.9.3';
 let doc=null, items=[], sel=null, mode='select', prevItems=null;
 
 function toast(msg,actLabel,act,mid){const t=$('#toast');t.classList.toggle('mid',!!mid);t.innerHTML='<span></span>';t.firstChild.textContent=msg;if(actLabel){const b=document.createElement('button');b.textContent=actLabel;b.onclick=()=>{t.hidden=true;act()};t.appendChild(b)}t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,actLabel?6000:2800)}
@@ -829,8 +829,9 @@ $('#qrModal').addEventListener('click',e=>{if(e.target.id==='qrModal')$('#qrModa
 /* ---------- 새 버전 알림 (홈 화면 앱은 옛 화면을 오래 기억해서) ---------- */
 {let busy=false,last=0;async function checkVer(){const now=Date.now();if(busy||now-last<60000)return;busy=true;last=now;
   try{const r=await fetch(location.pathname+'?vc='+now,{cache:'no-store'});const m=(await r.text()).match(/APP_VERSION='([^']+)'/);
-    if(m&&m[1]!==APP_VERSION)toast(t('t_newver',{v:m[1]}),t('b_update'),()=>location.replace(location.pathname+'?v='+encodeURIComponent(m[1])))}catch(e){}busy=false}
+    if(m&&m[1]!==APP_VERSION)toast(t('t_newver',{v:m[1]}),t('b_update'),async()=>{try{await fetch(location.pathname,{cache:'reload'})}catch(e){}location.reload()})}catch(e){}busy=false}
  setTimeout(checkVer,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVer()})}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
 /* ---------- 서류 닫기 ---------- */
 function showDoc(on){$('#emptyDoc').hidden=on;$('#docArea').hidden=!on;$('#tools').hidden=!on;fitButtons()}
 $('#closeBtn').onclick=()=>{if(!doc)return;const saved={doc,items};doc=null;items=[];sel=null;mode='select';$$('.mode').forEach(b=>b.classList.toggle('on',b.dataset.m==='select'));$('#pages').classList.remove('placing');
