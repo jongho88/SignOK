@@ -175,7 +175,7 @@ input,select,textarea{font-size:16px;font-family:inherit;color:var(--ink);backgr
 .sharerow svg{width:20px;height:20px;flex:none}
 .coffee{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border-radius:10px;background:#ffdd00;color:#191600;font-weight:700;font-size:15px;text-decoration:none;border:1px solid #e6c700}
 .coffee .cup{font-size:18px}
-.coffeecard{margin-bottom:16px}
+.coffeecard{margin-top:16px}
 .kakao{background:#fee500;border-color:#fee500;color:#191600}
 .qrbox{background:#fff;border-radius:12px;padding:14px;display:inline-block;line-height:0}
 .qrbox img,.qrbox canvas{width:220px!important;height:220px!important}
@@ -283,11 +283,6 @@ input,select,textarea{font-size:16px;font-family:inherit;color:var(--ink);backgr
   </section>
 
   <section class="view" id="v-info" hidden>
-    <section class="card coffeecard">
-      <h2 data-t="coffee_h">SignOK가 도움이 되셨나요?</h2>
-      <p class="sub" data-t="coffee_sub">앱은 무료예요. 마음이 닿으면 응원해 주세요.</p>
-      <a class="coffee" href="https://buymeacoffee.com/jongho88" target="_blank" rel="noopener"><span class="cup" aria-hidden="true">☕</span><span data-t="coffee_btn">커피 한 잔 사주기</span></a>
-    </section>
     <details class="card fold" data-fold="info" open>
       <summary><h2 data-t="info_h">내 정보</h2></summary>
       <p class="sub" data-th="info_sub">저장된 내용으로 빈칸을 찾아 자동으로 들어갑니다.<br>영어로 입력하세요.</p>
@@ -327,6 +322,11 @@ input,select,textarea{font-size:16px;font-family:inherit;color:var(--ink);backgr
       </div>
       <input type="file" id="sigFile" accept="image/*" hidden>
     </div>
+    <section class="card coffeecard">
+      <h2 data-t="coffee_h">SignOK가 도움이 되셨나요?</h2>
+      <p class="sub" data-t="coffee_sub">앱은 무료예요. 마음이 닿으면 응원해 주세요.</p>
+      <a class="coffee" href="https://buymeacoffee.com/jongho88" target="_blank" rel="noopener"><span class="cup" aria-hidden="true">☕</span><span data-t="coffee_btn">커피 한 잔 사주기</span></a>
+    </section>
   </section>
 </main>
 
@@ -409,7 +409,7 @@ const KLABEL={date:'오늘 날짜',sig:'서명',ini:'이니셜'};DEF.forEach(d=>
 const RULES=[['ini',/initial|이니셜/i],['dob',/birth|\bdob\b|생년월일/i],['date',/\bdate\b|날짜|일자|작성일/i],['sig',/\bsign|서명|싸인/i],['email',/e-?mail|이메일/i],['fax',/\bfax\b|팩스/i],['phone',/phone|\btel\b|mobile|\bcell|전화|연락처/i],['company',/company|business|organi[sz]ation|employer|\bfirm\b|회사|상호|업체/i],['zip',/\bzip|postal|우편/i],['city',/\bcity\b|도시/i],['state',/\bstate\b/i],['title',/\btitle\b|position|직함|직위/i],['address',/address|street|주소/i],['first',/first\s*name|given\s*name/i],['last',/last\s*name|surname|family\s*name/i],['name',/name|성명|이름/i]];
 
 let profile=LS.get('ps_profile',{}), custom=LS.get('ps_custom',[]), sigs=LS.get('ps_sigs',{}), set=LS.get('ps_set',{datefmt:'us',auto:1,flatten:0});
-const APP_VERSION='v1.9.4';
+const APP_VERSION='v1.9.5';
 let doc=null, items=[], sel=null, mode='select', prevItems=null;
 
 function toast(msg,actLabel,act,mid){const t=$('#toast');t.classList.toggle('mid',!!mid);t.innerHTML='<span></span>';t.firstChild.textContent=msg;if(actLabel){const b=document.createElement('button');b.textContent=actLabel;b.onclick=()=>{t.hidden=true;act()};t.appendChild(b)}t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,actLabel?6000:2800)}
