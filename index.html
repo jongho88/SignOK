@@ -410,7 +410,7 @@ const KLABEL={date:'오늘 날짜',sig:'서명',ini:'이니셜'};DEF.forEach(d=>
 const RULES=[['ini',/\binitials\b|^\s*initial\s*[:._]*\s*$|이니셜/i],['dob',/birth|\bdob\b|생년월일/i],['date',/\bdate\b|날짜|일자|작성일/i],['sig',/\bsign|서명|싸인/i],['email',/e-?mail|이메일/i],['fax',/\bfax\b|팩스/i],['phone',/phone|\btel\b|mobile|\bcell|전화|연락처/i],['company',/company|business|organi[sz]ation|employer|\bfirm\b|회사|상호|업체/i],['zip',/\bzip|postal|우편/i],['city',/\bcity\b|도시/i],['state',/\bstate\b/i],['title',/\btitle\b|position|직함|직위/i],['address',/address|street|주소/i],['first',/first\s*name|given\s*name/i],['last',/last\s*name|surname|family\s*name/i],['name',/name|성명|이름/i]];
 
 let profile=LS.get('ps_profile',{}), custom=LS.get('ps_custom',[]), sigs=LS.get('ps_sigs',{}), set=LS.get('ps_set',{datefmt:'us',auto:1,flatten:0});
-const APP_VERSION='v1.12.1';
+const APP_VERSION='v1.12.2';
 let doc=null, items=[], sel=null, mode='select', prevItems=null;
 
 function toast(msg,actLabel,act,mid){const t=$('#toast');t.classList.toggle('mid',!!mid);t.innerHTML='<span></span>';t.firstChild.textContent=msg;if(actLabel){const b=document.createElement('button');b.textContent=actLabel;b.onclick=()=>{t.hidden=true;act()};t.appendChild(b)}t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,actLabel?6000:2800)}
@@ -568,14 +568,14 @@ $('#scans').addEventListener('click',e=>{const b=e.target.closest('button');if(!
   if(b.dataset.a==='rm'){scans.splice(i,1);if(!scans.length){$('#scanModal').hidden=true;return}}renderScans()});
 $('#scanFilter').onchange=renderScans;
 $('#scanCancel').onclick=()=>{scans=[];$('#scanModal').hidden=true};
-async function canvasesToPdf(cvs,paper,name){const {PDFDocument}=PDFLib,out=await PDFDocument.create();
-  for(const c of cvs){const jpg=await out.embedJpg(c.toDataURL('image/jpeg',0.85));let W,H,m;
+async function canvasesToPdf(cvs,paper,name,q){const {PDFDocument}=PDFLib,out=await PDFDocument.create();
+  for(const c of cvs){const jpg=await out.embedJpg(c.toDataURL('image/jpeg',q||0.85));let W,H,m;
     if(paper==='fit'){W=612;H=612*c.height/c.width;m=0}else{[W,H]=paper==='a4'?[595.3,841.9]:[612,792];if(c.width>c.height)[W,H]=[H,W];m=14}
     const pg=out.addPage([W,H]),sc=Math.min((W-2*m)/c.width,(H-2*m)/c.height),w=c.width*sc,h=c.height*sc;pg.drawImage(jpg,{x:(W-w)/2,y:(H-h)/2,width:w,height:h})}
   out.setTitle(name);const bytes=await out.save();await openBytes(name,new Uint8Array(bytes))}
 $('#scanMake').onclick=async()=>{if(!window.PDFLib){toast(t('t_nolib'));return}const b=$('#scanMake');b.disabled=true;b.textContent=t('making');
-  try{const f=$('#scanFilter').value,cvs=scans.map(s=>process(s,2400,f)),d=new Date(),p=n=>String(n).padStart(2,'0');
-    await canvasesToPdf(cvs,$('#scanPaper').value,`scan_${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}.pdf`);
+  try{const f=$('#scanFilter').value,cvs=scans.map(s=>process(s,2000,f)),d=new Date(),p=n=>String(n).padStart(2,'0');
+    await canvasesToPdf(cvs,$('#scanPaper').value,`scan_${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}.pdf`,f==='doc'?0.6:0.7);
     scans=[];$('#scanModal').hidden=true;if(doc){doc.converted=true;setStatus()}}
   catch(err){console.error(err);toast(t('t_mkfail'))}finally{b.disabled=false;b.textContent=t('b_mkpdf')}};
 
