@@ -188,7 +188,7 @@ input,select,textarea{font-size:16px;font-family:inherit;color:var(--ink);backgr
 .supitem i{flex:none;width:24px;height:24px;margin-top:1px}.supitem i svg{width:24px;height:24px}.supitem i.g{color:#1f6b4f}.supitem i.o{color:#c2410c}
 .supitem b{display:block;font-size:15.5px;margin-bottom:3px}.supitem p{margin:0;font-size:14px;line-height:1.55;color:#5b6474}
 .bmc{display:flex;align-items:center;gap:10px;margin-top:6px;padding:13px 16px;border-radius:14px;background:#b45309;color:#fff;font-weight:700;font-size:15.5px;line-height:1.35;text-decoration:none}
-.bmc span{flex:1}.bmc svg{width:22px;height:22px;flex:none}
+.bmc span{flex:1;text-align:center}.bmc svg{width:22px;height:22px;flex:none}
 .supnote{font-size:12.5px;color:#7a8291;margin:8px 2px 0}
 .supthanks{text-align:center;font-size:13.5px;color:#7a8291;margin:6px 0 24px}
 .sharecard{margin-top:14px}
@@ -439,7 +439,7 @@ const KLABEL={date:'오늘 날짜',sig:'서명',ini:'이니셜'};DEF.forEach(d=>
 const RULES=[['ini',/\binitials\b|^\s*initial\s*[:._]*\s*$|이니셜/i],['dob',/birth|\bdob\b|생년월일/i],['date',/\bdate\b|날짜|일자|작성일/i],['sig',/\bsign|서명|싸인/i],['email',/e-?mail|이메일/i],['fax',/\bfax\b|팩스/i],['phone',/phone|\btel\b|mobile|\bcell|전화|연락처/i],['company',/company|business|organi[sz]ation|employer|\bfirm\b|회사|상호|업체/i],['zip',/\bzip|postal|우편/i],['city',/\bcity\b|도시/i],['state',/\bstate\b/i],['title',/\btitle\b|position|직함|직위/i],['address',/address|street|주소/i],['first',/first\s*name|given\s*name/i],['last',/last\s*name|surname|family\s*name/i],['name',/name|성명|이름/i]];
 
 let profile=LS.get('ps_profile',{}), custom=LS.get('ps_custom',[]), sigs=LS.get('ps_sigs',{}), set=LS.get('ps_set',{datefmt:'us',auto:1,flatten:0});
-const APP_VERSION='v1.12.4';
+const APP_VERSION='v1.12.5';
 let doc=null, items=[], sel=null, mode='select', prevItems=null;
 
 function toast(msg,actLabel,act,mid){const t=$('#toast');t.classList.toggle('mid',!!mid);t.innerHTML='<span></span>';t.firstChild.textContent=msg;if(actLabel){const b=document.createElement('button');b.textContent=actLabel;b.onclick=()=>{t.hidden=true;act()};t.appendChild(b)}t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,actLabel?6000:2800)}
